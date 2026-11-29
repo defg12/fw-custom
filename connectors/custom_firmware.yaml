@@ -138,10 +138,6 @@ pins:
     class: outputs
     ts_name: Aux Out (PB11)
   
-  - id: B12
-    class: outputs
-    ts_name: Aux Out (PB12)
-  
   - id: B15
     class: outputs
     ts_name: Aux Out (PB15)
