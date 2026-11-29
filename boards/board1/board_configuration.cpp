@@ -33,7 +33,7 @@ static void customBoardConfigOverrides() {
     /* Force SkyStar PRO REF3033 3.3V precision ADC reference */
     engineConfiguration->adcVcc = 3.3f;
     engineConfiguration->vbattAdcChannel = EFI_ADC_8; // PB0
-	engineConfiguration->vbattDividerCoeff = 11.0f;
+	engineConfiguration->vbattDividerCoeff = 7.25f;
 	
     /* Enable SD Card via 4-bit SDIO */
     engineConfiguration->isSdCardEnabled = true;
@@ -49,6 +49,12 @@ static void customBoardConfigOverrides() {
     engineConfiguration->etbIo[0].controlPin = Gpio::C6;   // ETB PWM (PC6)
     engineConfiguration->etbIo[0].disablePin = Gpio::B6;    // ETB Disable (PB6)
     engineConfiguration->etb_use_two_wires = false;
+
+	/* Analog Scaling, Oil Pressure & Thermistor Pull-Ups */  
+    engineConfiguration->clt.config.bias_resistor = 2400;
+    engineConfiguration->iat.config.bias_resistor = 2400;
+    engineConfiguration->auxTempSensor1.config.bias_resistor = 2400;
+	engineConfiguration->auxTempSensor2.config.bias_resistor = 2400;
 }
 
 static void setDefaultIgnitionPins() {
@@ -95,12 +101,7 @@ static void customBoardDefaultConfiguration() {
 	engineConfiguration->iat.adcChannel = EFI_ADC_15;       // PC5
     engineConfiguration->analogInputDividerCoefficient = (4.7f + 6.8f) / 6.8f; // 1.691176f
 	
-    /* Analog Scaling, Oil Pressure & Thermistor Pull-Ups */  
-    engineConfiguration->clt.config.bias_resistor = 4700;
-    engineConfiguration->iat.config.bias_resistor = 4700;
-    engineConfiguration->auxTempSensor1.config.bias_resistor = 4700;
-	engineConfiguration->auxTempSensor2.config.bias_resistor = 4700;
-	
+    /* Analog Scaling, Oil Pressure */  
     engineConfiguration->oilPressure.v1 = 0.30f;
     engineConfiguration->oilPressure.value1 = 0.0f;
     engineConfiguration->oilPressure.v2 = 2.70f;
