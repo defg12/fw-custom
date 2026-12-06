@@ -1,6 +1,8 @@
 ifneq ($(PROJECT_CPU),simulator)
 BOARDCPPSRC += \
     $(BOARD_DIR)/board_configuration.cpp \
+    $(BOARD_DIR)/board_storage.cpp
+
 BOARDINC += $(BOARD_DIR)
 DDEFS += -DEFI_SDC_DEVICE=SDCD1
 DDEFS += -DEFI_HPFP=FALSE
