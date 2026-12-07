@@ -59,11 +59,11 @@ static const SNORConfig W25FlashConfig = {
 const MFSConfig mfsd_nor_config = {
 	.flashp			= (BaseFlash *)&snor1,
 	.erased			= 0xFFFFFFFFU,
-	.bank_size		= 512 * 1024U,
+	.bank_size		= 8 * 1024 * 1024U,
 	.bank0_start	= 0U,
-	.bank0_sectors	= 128U,	/* 128 * 4 KB = 512 KB */
-	.bank1_start	= 128U,
-	.bank1_sectors	= 128U	/* 128 * 4 KB = 512 KB */
+	.bank0_sectors	= 2048U,	/* 2048 * 4 KB = 8 MB */
+	.bank1_start	= 2048U,
+	.bank1_sectors	= 2048U	    /* 2048 * 4 KB = 8 MB */
 };
 
 bool boardInitMfs()
