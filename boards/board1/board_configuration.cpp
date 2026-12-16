@@ -13,6 +13,10 @@ Gpio getWarningLedPin() {
 	return Gpio::Unassigned;
 }
 
+Gpio getErrorLedPin() {
+	return Gpio::Unassigned;
+}
+
 static void customBoardInitHardware() {
     /* Configure SkyStar microSD slot pins for 4-bit SDIO (AF12) */
     palSetPadMode(GPIOC, 8,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
@@ -122,6 +126,13 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->binarySerialTxPin = Gpio::D5;
     engineConfiguration->binarySerialRxPin = Gpio::D6;
     engineConfiguration->uartConsoleSerialSpeed = 115200;
+
+	/* Clear inherited STM32F4-Discovery default LED pins (PD12-PD15) */
+    engineConfiguration->communicationLedPin = Gpio::B2;
+    engineConfiguration->runningLedPin = Gpio::Unassigned;
+    engineConfiguration->warningLedPin = Gpio::Unassigned;
+    engineConfiguration->errorLedPin = Gpio::Unassigned;
+
 }
 
 void setup_custom_board_overrides() {
