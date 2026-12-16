@@ -54,12 +54,6 @@ static void customBoardConfigOverrides() {
     engineConfiguration->iat.config.bias_resistor = 2400;
     engineConfiguration->auxTempSensor1.config.bias_resistor = 2400;
     engineConfiguration->auxTempSensor2.config.bias_resistor = 2400;
-	
-	/* Clear inherited STM32F4-Discovery default LED pins (PD12-PD15) */
-    engineConfiguration->communicationLedPin = Gpio::B2;
-    engineConfiguration->runningLedPin = Gpio::Unassigned;
-    engineConfiguration->warningLedPin = Gpio::Unassigned;
-    engineConfiguration->errorLedPin = Gpio::Unassigned;
 }
 
 static void setDefaultIgnitionPins() {
