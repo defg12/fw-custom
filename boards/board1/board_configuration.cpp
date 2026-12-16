@@ -112,8 +112,24 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->auxLinear2.v2 = 4.50f;
     engineConfiguration->auxLinear2.value2 = 1000.0f;
 
-    engineConfiguration->auxTempSensor1.adcChannel = EFI_ADC_NONE;
-    engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_NONE;
+    /* Aux Temp Sensor 1 (PC0) - Standard NTC curve */
+    engineConfiguration->auxTempSensor1.adcChannel = EFI_ADC_10; // PC0
+    engineConfiguration->auxTempSensor1.config.tempC_1 = -40.0f;
+    engineConfiguration->auxTempSensor1.config.resistance_1 = 100700.0f;
+    engineConfiguration->auxTempSensor1.config.tempC_2 = 30.0f;
+    engineConfiguration->auxTempSensor1.config.resistance_2 = 2238.0f;
+    engineConfiguration->auxTempSensor1.config.tempC_3 = 120.0f;
+    engineConfiguration->auxTempSensor1.config.resistance_3 = 100.0f;
+
+    /* Aux Temp Sensor 2 (PC2) - Standard NTC curve */
+    engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_12; // PC2
+    engineConfiguration->auxTempSensor2.config.tempC_1 = -40.0f;
+    engineConfiguration->auxTempSensor2.config.resistance_1 = 100700.0f;
+    engineConfiguration->auxTempSensor2.config.tempC_2 = 30.0f;
+    engineConfiguration->auxTempSensor2.config.resistance_2 = 2238.0f;
+    engineConfiguration->auxTempSensor2.config.tempC_3 = 120.0f;
+    engineConfiguration->auxTempSensor2.config.resistance_3 = 100.0f;
+
 	
     /* CAN Bus (CAN1 on PD0 / PD1, CAN2 disabled) */
     engineConfiguration->canRxPin = Gpio::D0;
