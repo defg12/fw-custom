@@ -59,19 +59,15 @@ static const SNORConfig W25FlashConfig = {
 const MFSConfig mfsd_nor_config = {
 	.flashp			= (BaseFlash *)&snor1,
 	.erased			= 0xFFFFFFFFU,
-	.bank_size		= 8 * 1024 * 1024U,
+	.bank_size		= 512 * 1024U,
 	.bank0_start	= 0U,
-	.bank0_sectors	= 2048U,	/* 2048 * 4 KB = 8 MB */
-	.bank1_start	= 2048U,
-	.bank1_sectors	= 2048U	    /* 2048 * 4 KB = 8 MB */
+	.bank0_sectors	= 128U,		/* 128 * 4 KB = 512 KB */
+	.bank1_start	= 128U,
+	.bank1_sectors	= 128U		/* 128 * 4 KB = 512 KB */
 };
 
 bool boardInitMfs()
 {
-#if SNOR_SHARED_BUS == FALSE
-	spiStart(&EFI_FLASH_SDPID, &W25SpiCfg);
-#endif
-
 	palSetPad(EFI_FLASH_SPI_CS_GPIO, EFI_FLASH_SPI_CS_PIN);
 	palSetPadMode(EFI_FLASH_SPI_CS_GPIO, EFI_FLASH_SPI_CS_PIN,
 		PAL_MODE_OUTPUT_PUSHPULL | PAL_STM32_OSPEED_HIGHEST);
@@ -81,6 +77,10 @@ bool boardInitMfs()
 		PAL_MODE_ALTERNATE(EFI_FLASH_SPI_AF) | PAL_STM32_OSPEED_HIGHEST);
 	palSetPadMode(getBrainPinPort(EFI_FLASH_SPI_MOSI), getBrainPinIndex(EFI_FLASH_SPI_MOSI),
 		PAL_MODE_ALTERNATE(EFI_FLASH_SPI_AF) | PAL_STM32_OSPEED_HIGHEST);
+
+#if SNOR_SHARED_BUS == FALSE
+	spiStart(&EFI_FLASH_SDPID, &W25SpiCfg);
+#endif
 
 	snorObjectInit(&snor1, &snor1buf);
 	snorStart(&snor1, &W25FlashConfig);
