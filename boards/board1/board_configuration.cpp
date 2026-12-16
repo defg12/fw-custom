@@ -98,8 +98,8 @@ static void customBoardDefaultConfiguration() {
 
 	engineConfiguration->tpsMin = convertVoltageTo10bitADC(0.50f);
     engineConfiguration->tpsMax = convertVoltageTo10bitADC(4.50f);
-    engineConfiguration->tpsErrorDetectionTooLow = 0.10f;
-    engineConfiguration->tpsErrorDetectionTooHigh = 4.90f;
+    engineConfiguration->tpsErrorDetectionTooLow = 0.00f;
+    engineConfiguration->tpsErrorDetectionTooHigh = 5.1f;
 	
     /* Analog Scaling, Oil Pressure */
     engineConfiguration->oilPressure.v1 = 0.30f;
