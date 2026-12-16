@@ -96,6 +96,11 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->iat.adcChannel = EFI_ADC_15;            // PC5
     engineConfiguration->analogInputDividerCoefficient = (4.7f + 6.8f) / 6.8f; // 1.691176f
 
+	engineConfiguration->tpsMin = convertVoltageTo10bitADC(0.50f);
+    engineConfiguration->tpsMax = convertVoltageTo10bitADC(4.50f);
+    engineConfiguration->tpsErrorDetectionTooLow = 0.10f;
+    engineConfiguration->tpsErrorDetectionTooHigh = 4.90f;
+	
     /* Analog Scaling, Oil Pressure */
     engineConfiguration->oilPressure.v1 = 0.30f;
     engineConfiguration->oilPressure.value1 = 0.0f;
