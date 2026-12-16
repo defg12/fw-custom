@@ -112,6 +112,9 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->auxLinear2.v2 = 4.50f;
     engineConfiguration->auxLinear2.value2 = 1000.0f;
 
+    engineConfiguration->auxTempSensor1.adcChannel = EFI_ADC_NONE;
+    engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_NONE;
+	
     /* CAN Bus (CAN1 on PD0 / PD1, CAN2 disabled) */
     engineConfiguration->canRxPin = Gpio::D0;
     engineConfiguration->canTxPin = Gpio::D1;
