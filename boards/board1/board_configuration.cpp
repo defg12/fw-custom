@@ -90,9 +90,9 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->oilPressure.hwChannel = EFI_ADC_2;      // PA2
     engineConfiguration->map.sensor.hwChannel = EFI_ADC_3;       // PA3
     engineConfiguration->auxLinear1.hwChannel = EFI_ADC_9;       // PB1
-    engineConfiguration->auxTempSensor1.adcChannel = EFI_ADC_10; // PC0
+    engineConfiguration->auxTempSensor1.adcChannel = EFI_ADC_NONE; // PC0
     engineConfiguration->auxLinear2.hwChannel = EFI_ADC_11;      // PC1
-    engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_12; // PC2
+    engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_NONE; // PC2
     engineConfiguration->iat.adcChannel = EFI_ADC_15;            // PC5
     engineConfiguration->analogInputDividerCoefficient = (4.7f + 6.8f) / 6.8f; // 1.691176f
 
