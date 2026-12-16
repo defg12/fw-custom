@@ -13,10 +13,6 @@ Gpio getWarningLedPin() {
 	return Gpio::Unassigned;
 }
 
-Gpio getErrorLedPin() {
-	return Gpio::Unassigned;
-}
-
 static void customBoardInitHardware() {
     /* Configure SkyStar microSD slot pins for 4-bit SDIO (AF12) */
     palSetPadMode(GPIOC, 8,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
