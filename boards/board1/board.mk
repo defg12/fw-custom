@@ -1,11 +1,11 @@
 ifneq ($(PROJECT_CPU),simulator)
-include $(PROJECT_DIR)/hw_layer/drivers/flash/w25q/w25q_single_spi.mk
+#include $(PROJECT_DIR)/hw_layer/drivers/flash/w25q/w25q_single_spi.mk
 BOARDCPPSRC += \
     $(BOARD_DIR)/board_configuration.cpp \
-    $(BOARD_DIR)/board_storage.cpp
+#    $(BOARD_DIR)/board_storage.cpp
 BOARDINC += $(BOARD_DIR)
-DDEFS += -DEFI_STORAGE_MFS=TRUE
-DDEFS += -DEFI_STORAGE_INT_FLASH=FALSE
+DDEFS += -DEFI_STORAGE_MFS=FALSE
+DDEFS += -DEFI_STORAGE_INT_FLASH=TRUE
 DDEFS += -DEFI_SDC_DEVICE=SDCD1
 DDEFS += -DEFI_HPFP=FALSE
 DDEFS += -DEFI_MAIN_RELAY_CONTROL=FALSE
