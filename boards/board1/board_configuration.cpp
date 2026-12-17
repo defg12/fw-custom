@@ -28,8 +28,6 @@ static void customBoardInitHardware() {
     palSetPadMode(GPIOD, 3,  PAL_MODE_INPUT);
 }
 
-}
-
 static void customBoardConfigOverrides() {
     /* Force SkyStar PRO REF3033 3.3V precision ADC reference */
     engineConfiguration->adcVcc = 3.3f;
