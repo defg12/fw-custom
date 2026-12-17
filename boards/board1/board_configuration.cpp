@@ -108,7 +108,10 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->iat.adcChannel = EFI_ADC_NONE;
     engineConfiguration->tps1_1AdcChannel = EFI_ADC_NONE;
     engineConfiguration->tps1_2AdcChannel = EFI_ADC_NONE;
+	engineConfiguration->tps2_1AdcChannel = EFI_ADC_NONE;
+    engineConfiguration->tps2_2AdcChannel = EFI_ADC_NONE;
     engineConfiguration->throttlePedalPositionAdcChannel = EFI_ADC_NONE;
+	engineConfiguration->throttlePedalPositionSecondAdcChannel = EFI_ADC_NONE;
     engineConfiguration->map.sensor.hwChannel = EFI_ADC_NONE;
     engineConfiguration->mafAdcChannel = EFI_ADC_NONE;
 	engineConfiguration->oilPressure.hwChannel = EFI_ADC_NONE;      // PA2
@@ -116,11 +119,14 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->auxTempSensor1.adcChannel = EFI_ADC_NONE; // PC0
     engineConfiguration->auxLinear2.hwChannel = EFI_ADC_NONE;      // PC1
     engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_NONE; // PC2
-
-    engineConfiguration->etbIo[0].directionPin1 = Gpio::Unassigned;
-    engineConfiguration->etbIo[0].directionPin2 = Gpio::Unassigned;
-    engineConfiguration->etbIo[0].controlPin = Gpio::Unassigned;
-    engineConfiguration->etbIo[0].disablePin = Gpio::Unassigned;
+    
+    /* Disable Electronic Throttle Body (ETB 1 & ETB 2) */
+    for (size_t i = 0; i < efi::size(engineConfiguration->etbIo); i++) {
+        engineConfiguration->etbIo[i].directionPin1 = Gpio::Unassigned;
+        engineConfiguration->etbIo[i].directionPin2 = Gpio::Unassigned;
+        engineConfiguration->etbIo[i].controlPin = Gpio::Unassigned;
+        engineConfiguration->etbIo[i].disablePin = Gpio::Unassigned;
+    }
 
     engineConfiguration->canRxPin = Gpio::Unassigned;
     engineConfiguration->canTxPin = Gpio::Unassigned;
