@@ -13,6 +13,10 @@ Gpio getWarningLedPin() {
 	return Gpio::Unassigned;
 }
 
+Gpio getErrorLedPin() {
+	return Gpio::Unassigned;
+}
+
 static void customBoardInitHardware() {
     /* Configure SkyStar microSD slot pins for 4-bit SDIO (AF12) */
     palSetPadMode(GPIOC, 8,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
@@ -27,29 +31,29 @@ static void customBoardInitHardware() {
 static void customBoardConfigOverrides() {
     /* Force SkyStar PRO REF3033 3.3V precision ADC reference */
     engineConfiguration->adcVcc = 3.3f;
-    engineConfiguration->vbattAdcChannel = EFI_ADC_8; // PB0
-    engineConfiguration->vbattDividerCoeff = 7.25f;
+	engineConfiguration->vbattDividerCoeff = 7.25f;
+    //engineConfiguration->vbattAdcChannel = EFI_ADC_8; // PB0
 
     /* Enable SD Card via 4-bit SDIO */
-    engineConfiguration->isSdCardEnabled = true;
+    engineConfiguration->isSdCardEnabled = false;
     engineConfiguration->sdCardCsPin = Gpio::Unassigned;
     engineConfiguration->sdCardSpiDevice = SPI_NONE;
 
     /* Hardcode PB5 (Crank / VR trigger input) on every boot */
-    engineConfiguration->triggerInputPins[0] = Gpio::B5;
-    engineConfiguration->triggerInputPins[1] = Gpio::Unassigned;
+    //engineConfiguration->triggerInputPins[0] = Gpio::B5;
+    //engineConfiguration->triggerInputPins[1] = Gpio::Unassigned;
 
     /* Hardcode ETB H-Bridge pins on every boot (Dir + PWM + Disable) */
-    engineConfiguration->etbIo[0].directionPin1 = Gpio::D7; // ETB Direction (PD7)
-    engineConfiguration->etbIo[0].controlPin = Gpio::C6;   // ETB PWM (PC6)
-    engineConfiguration->etbIo[0].disablePin = Gpio::B6;    // ETB Disable (PB6)
-    engineConfiguration->etb_use_two_wires = false;
+    //engineConfiguration->etbIo[0].directionPin1 = Gpio::D7; // ETB Direction (PD7)
+    //engineConfiguration->etbIo[0].controlPin = Gpio::C6;   // ETB PWM (PC6)
+    //engineConfiguration->etbIo[0].disablePin = Gpio::B6;    // ETB Disable (PB6)
+    //engineConfiguration->etb_use_two_wires = false;
 
     /* Analog Scaling, Oil Pressure & Thermistor Pull-Ups */
-    engineConfiguration->clt.config.bias_resistor = 2400;
-    engineConfiguration->iat.config.bias_resistor = 2400;
-    engineConfiguration->auxTempSensor1.config.bias_resistor = 2400;
-    engineConfiguration->auxTempSensor2.config.bias_resistor = 2400;
+    //engineConfiguration->clt.config.bias_resistor = 2400;
+    //engineConfiguration->iat.config.bias_resistor = 2400;
+    //engineConfiguration->auxTempSensor1.config.bias_resistor = 2400;
+    //engineConfiguration->auxTempSensor2.config.bias_resistor = 2400;
 }
 
 static void setDefaultIgnitionPins() {
@@ -57,10 +61,10 @@ static void setDefaultIgnitionPins() {
         engineConfiguration->ignitionPins[i] = Gpio::Unassigned;
     }
 
-    engineConfiguration->ignitionPins[0] = Gpio::D12; // Coil 1 (PD12)
-    engineConfiguration->ignitionPins[1] = Gpio::D13; // Coil 2 (PD13)
-    engineConfiguration->ignitionPins[2] = Gpio::D14; // Coil 3 (PD14)
-    engineConfiguration->ignitionPins[3] = Gpio::D15; // Coil 4 (PD15)
+    //engineConfiguration->ignitionPins[0] = Gpio::D12; // Coil 1 (PD12)
+    //engineConfiguration->ignitionPins[1] = Gpio::D13; // Coil 2 (PD13)
+    //engineConfiguration->ignitionPins[2] = Gpio::D14; // Coil 3 (PD14)
+    //engineConfiguration->ignitionPins[3] = Gpio::D15; // Coil 4 (PD15)
 }
 
 /* Helper: Clear and assign Injector outputs */
@@ -69,10 +73,10 @@ static void setDefaultInjectorPins() {
         engineConfiguration->injectionPins[i] = Gpio::Unassigned;
     }
 
-    engineConfiguration->injectionPins[0] = Gpio::E9;  // Injector 1 (PE9)
-    engineConfiguration->injectionPins[1] = Gpio::E11; // Injector 2 (PE11)
-    engineConfiguration->injectionPins[2] = Gpio::E13; // Injector 3 (PE13)
-    engineConfiguration->injectionPins[3] = Gpio::E14; // Injector 4 (PE14)
+    //engineConfiguration->injectionPins[0] = Gpio::E9;  // Injector 1 (PE9)
+    //engineConfiguration->injectionPins[1] = Gpio::E11; // Injector 2 (PE11)
+    //engineConfiguration->injectionPins[2] = Gpio::E13; // Injector 3 (PE13)
+    //engineConfiguration->injectionPins[3] = Gpio::E14; // Injector 4 (PE14)
 }
 
 static void customBoardDefaultConfiguration() {
@@ -82,33 +86,65 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->useMetricOnInterface = true;
 
     /* Crank & Cam Trigger Inputs */
-    engineConfiguration->camInputs[0] = Gpio::B4;                // Primary cam trigger
+    //engineConfiguration->triggerInputPins[0] = Gpio::B5;         // Crank input
+	//engineConfiguration->camInputs[0] = Gpio::B4;                // Cam input
+    for (size_t i = 0; i < efi::size(engineConfiguration->triggerInputPins); i++) {
+        engineConfiguration->triggerInputPins[i] = Gpio::Unassigned;
+    }
+    
+	for (size_t i = 0; i < efi::size(engineConfiguration->camInputs); i++) {
+        engineConfiguration->camInputs[i] = Gpio::Unassigned;
+    }
 
+	
     /* Analog Sensors (Strictly 0-3.3V max on SkyStar PRO) */
-    engineConfiguration->clt.adcChannel = EFI_ADC_0;             // PA0
-    engineConfiguration->tps1_1AdcChannel = EFI_ADC_1;           // PA1
-    engineConfiguration->oilPressure.hwChannel = EFI_ADC_NONE;      // PA2
-    engineConfiguration->map.sensor.hwChannel = EFI_ADC_3;       // PA3
+    //engineConfiguration->clt.adcChannel = EFI_ADC_0;             // PA0
+    //engineConfiguration->tps1_1AdcChannel = EFI_ADC_1;           // PA1
+    //engineConfiguration->map.sensor.hwChannel = EFI_ADC_3;       // PA3
+	//engineConfiguration->vbattAdcChannel = EFI_ADC_8; // PB0
+	//engineConfiguration->iat.adcChannel = EFI_ADC_15;            // PC5
+	engineConfiguration->vbattAdcChannel = EFI_ADC_NONE;
+    engineConfiguration->clt.adcChannel = EFI_ADC_NONE;
+    engineConfiguration->iat.adcChannel = EFI_ADC_NONE;
+    engineConfiguration->tps1_1AdcChannel = EFI_ADC_NONE;
+    engineConfiguration->tps1_2AdcChannel = EFI_ADC_NONE;
+    engineConfiguration->throttlePedalPositionAdcChannel = EFI_ADC_NONE;
+    engineConfiguration->map.sensor.hwChannel = EFI_ADC_NONE;
+    engineConfiguration->mafAdcChannel = EFI_ADC_NONE;
+	engineConfiguration->oilPressure.hwChannel = EFI_ADC_NONE;      // PA2
     engineConfiguration->auxLinear1.hwChannel = EFI_ADC_NONE;       // PB1
     engineConfiguration->auxTempSensor1.adcChannel = EFI_ADC_NONE; // PC0
     engineConfiguration->auxLinear2.hwChannel = EFI_ADC_NONE;      // PC1
     engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_NONE; // PC2
-    engineConfiguration->iat.adcChannel = EFI_ADC_15;            // PC5
-    engineConfiguration->analogInputDividerCoefficient = (4.7f + 6.8f) / 6.8f; // 1.691176f
 
-	engineConfiguration->tpsMin = convertVoltageTo10bitADC(0.50f);
-    engineConfiguration->tpsMax = convertVoltageTo10bitADC(4.50f);
+    engineConfiguration->etbIo[0].directionPin1 = Gpio::Unassigned;
+    engineConfiguration->etbIo[0].directionPin2 = Gpio::Unassigned;
+    engineConfiguration->etbIo[0].controlPin = Gpio::Unassigned;
+    engineConfiguration->etbIo[0].disablePin = Gpio::Unassigned;
 
-    /* CAN Bus (CAN1 on PD0 / PD1, CAN2 disabled) */
-    engineConfiguration->canRxPin = Gpio::D0;
-    engineConfiguration->canTxPin = Gpio::D1;
+    engineConfiguration->canRxPin = Gpio::Unassigned;
+    engineConfiguration->canTxPin = Gpio::Unassigned;
     engineConfiguration->can2RxPin = Gpio::Unassigned;
     engineConfiguration->can2TxPin = Gpio::Unassigned;
 
+    engineConfiguration->binarySerialTxPin = Gpio::Unassigned;
+    engineConfiguration->binarySerialRxPin = Gpio::Unassigned;
+	
+	//engineConfiguration->analogInputDividerCoefficient = (4.7f + 6.8f) / 6.8f; // 1.691176f
+
+	//engineConfiguration->tpsMin = convertVoltageTo10bitADC(0.50f);
+    //engineConfiguration->tpsMax = convertVoltageTo10bitADC(4.50f);
+
+    /* CAN Bus (CAN1 on PD0 / PD1, CAN2 disabled) */
+    //engineConfiguration->canRxPin = Gpio::D0;
+    //engineConfiguration->canTxPin = Gpio::D1;
+    //engineConfiguration->can2RxPin = Gpio::Unassigned;
+    //engineConfiguration->can2TxPin = Gpio::Unassigned;
+
     /* Serial Configuration (USB OTG1 + USART2 on PD5/PD6, USART1 disabled) */
-    engineConfiguration->binarySerialTxPin = Gpio::D5;
-    engineConfiguration->binarySerialRxPin = Gpio::D6;
-    engineConfiguration->uartConsoleSerialSpeed = 115200;
+    //engineConfiguration->binarySerialTxPin = Gpio::D5;
+    //engineConfiguration->binarySerialRxPin = Gpio::D6;
+    //engineConfiguration->uartConsoleSerialSpeed = 115200;
 }
 
 void setup_custom_board_overrides() {
