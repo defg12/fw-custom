@@ -32,10 +32,14 @@ static void customBoardConfigOverrides() {
     /* Force SkyStar PRO REF3033 3.3V precision ADC reference */
     engineConfiguration->adcVcc = 3.3f;
 	engineConfiguration->vbattDividerCoeff = 7.25f;
-    //engineConfiguration->vbattAdcChannel = EFI_ADC_8; // PB0
+    engineConfiguration->vbattAdcChannel = EFI_ADC_8; // PB0
 
+	/* Analog Scaling, Oil Pressure & Thermistor Pull-Ups */
+    engineConfiguration->clt.config.bias_resistor = 2400;
+    engineConfiguration->iat.config.bias_resistor = 2400;
+	
     /* Hardcode PB5 (Crank / VR trigger input) on every boot */
-    //engineConfiguration->triggerInputPins[0] = Gpio::B5;
+    engineConfiguration->triggerInputPins[0] = Gpio::B5;
     //engineConfiguration->triggerInputPins[1] = Gpio::Unassigned;
 
     /* Hardcode ETB H-Bridge pins on every boot (Dir + PWM + Disable) */
@@ -44,9 +48,7 @@ static void customBoardConfigOverrides() {
     //engineConfiguration->etbIo[0].disablePin = Gpio::B6;    // ETB Disable (PB6)
     //engineConfiguration->etb_use_two_wires = false;
 
-    /* Analog Scaling, Oil Pressure & Thermistor Pull-Ups */
-    //engineConfiguration->clt.config.bias_resistor = 2400;
-    //engineConfiguration->iat.config.bias_resistor = 2400;
+    
     //engineConfiguration->auxTempSensor1.config.bias_resistor = 2400;
     //engineConfiguration->auxTempSensor2.config.bias_resistor = 2400;
 }
@@ -56,10 +58,10 @@ static void setDefaultIgnitionPins() {
         engineConfiguration->ignitionPins[i] = Gpio::Unassigned;
     }
 
-    //engineConfiguration->ignitionPins[0] = Gpio::D12; // Coil 1 (PD12)
-    //engineConfiguration->ignitionPins[1] = Gpio::D13; // Coil 2 (PD13)
-    //engineConfiguration->ignitionPins[2] = Gpio::D14; // Coil 3 (PD14)
-    //engineConfiguration->ignitionPins[3] = Gpio::D15; // Coil 4 (PD15)
+    engineConfiguration->ignitionPins[0] = Gpio::D12; // Coil 1 (PD12)
+    engineConfiguration->ignitionPins[1] = Gpio::D13; // Coil 2 (PD13)
+    engineConfiguration->ignitionPins[2] = Gpio::D14; // Coil 3 (PD14)
+    engineConfiguration->ignitionPins[3] = Gpio::D15; // Coil 4 (PD15)
 }
 
 /* Helper: Clear and assign Injector outputs */
@@ -68,10 +70,10 @@ static void setDefaultInjectorPins() {
         engineConfiguration->injectionPins[i] = Gpio::Unassigned;
     }
 
-    //engineConfiguration->injectionPins[0] = Gpio::E9;  // Injector 1 (PE9)
-    //engineConfiguration->injectionPins[1] = Gpio::E11; // Injector 2 (PE11)
-    //engineConfiguration->injectionPins[2] = Gpio::E13; // Injector 3 (PE13)
-    //engineConfiguration->injectionPins[3] = Gpio::E14; // Injector 4 (PE14)
+    engineConfiguration->injectionPins[0] = Gpio::E9;  // Injector 1 (PE9)
+    engineConfiguration->injectionPins[1] = Gpio::E11; // Injector 2 (PE11)
+    engineConfiguration->injectionPins[2] = Gpio::E13; // Injector 3 (PE13)
+    engineConfiguration->injectionPins[3] = Gpio::E14; // Injector 4 (PE14)
 }
 
 static void customBoardDefaultConfiguration() {
@@ -102,7 +104,6 @@ static void customBoardDefaultConfiguration() {
     //engineConfiguration->map.sensor.hwChannel = EFI_ADC_3;       // PA3
 	//engineConfiguration->vbattAdcChannel = EFI_ADC_8; // PB0
 	//engineConfiguration->iat.adcChannel = EFI_ADC_15;            // PC5
-	engineConfiguration->vbattAdcChannel = EFI_ADC_NONE;
     engineConfiguration->clt.adcChannel = EFI_ADC_NONE;
     engineConfiguration->iat.adcChannel = EFI_ADC_NONE;
     engineConfiguration->tps1_1AdcChannel = EFI_ADC_NONE;
@@ -126,9 +127,7 @@ static void customBoardDefaultConfiguration() {
         engineConfiguration->etbIo[i].controlPin = Gpio::Unassigned;
         engineConfiguration->etbIo[i].disablePin = Gpio::Unassigned;
     }
-
-    engineConfiguration->canRxPin = Gpio::Unassigned;
-    engineConfiguration->canTxPin = Gpio::Unassigned;
+	
     engineConfiguration->can2RxPin = Gpio::Unassigned;
     engineConfiguration->can2TxPin = Gpio::Unassigned;
 
@@ -141,8 +140,8 @@ static void customBoardDefaultConfiguration() {
     //engineConfiguration->tpsMax = convertVoltageTo10bitADC(4.50f);
 
     /* CAN Bus (CAN1 on PD0 / PD1, CAN2 disabled) */
-    //engineConfiguration->canRxPin = Gpio::D0;
-    //engineConfiguration->canTxPin = Gpio::D1;
+    engineConfiguration->canRxPin = Gpio::D0;
+    engineConfiguration->canTxPin = Gpio::D1;
     //engineConfiguration->can2RxPin = Gpio::Unassigned;
     //engineConfiguration->can2TxPin = Gpio::Unassigned;
 
