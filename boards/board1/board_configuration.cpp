@@ -34,11 +34,6 @@ static void customBoardConfigOverrides() {
 	engineConfiguration->vbattDividerCoeff = 7.25f;
     //engineConfiguration->vbattAdcChannel = EFI_ADC_8; // PB0
 
-    /* Enable SD Card via 4-bit SDIO */
-    engineConfiguration->isSdCardEnabled = false;
-    engineConfiguration->sdCardCsPin = Gpio::Unassigned;
-    engineConfiguration->sdCardSpiDevice = SPI_NONE;
-
     /* Hardcode PB5 (Crank / VR trigger input) on every boot */
     //engineConfiguration->triggerInputPins[0] = Gpio::B5;
     //engineConfiguration->triggerInputPins[1] = Gpio::Unassigned;
@@ -96,6 +91,10 @@ static void customBoardDefaultConfiguration() {
         engineConfiguration->camInputs[i] = Gpio::Unassigned;
     }
 
+    /* Enable SD Card via 4-bit SDIO */
+    engineConfiguration->isSdCardEnabled = false;
+    engineConfiguration->sdCardCsPin = Gpio::Unassigned;
+    engineConfiguration->sdCardSpiDevice = SPI_NONE;
 	
     /* Analog Sensors (Strictly 0-3.3V max on SkyStar PRO) */
     //engineConfiguration->clt.adcChannel = EFI_ADC_0;             // PA0
