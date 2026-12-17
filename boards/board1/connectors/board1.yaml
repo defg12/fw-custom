@@ -56,11 +56,11 @@ pins:
   
   - id: [B8, B8]
     class: [switch_inputs, event_inputs]
-    ts_name: Input 1 (10nF PB8))
+    ts_name: Input 1 (10nF PB8)
   
   - id: [B9, B9]
     class: [switch_inputs, event_inputs]
-    ts_name: Input 2 (1nF (PB9))
+    ts_name: Input 2 (1nF PB9)
     
   - id: [E0, E0]
     class: [switch_inputs, event_inputs]
@@ -97,7 +97,7 @@ pins:
   
   - id: E3
     class: outputs
-    ts_name: Fuel Pump (Diode (PE3)) 
+    ts_name: Fuel Pump (Diode PE3) 
   
   - id: E4
     class: outputs
