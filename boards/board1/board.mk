@@ -1,7 +1,8 @@
 ifneq ($(PROJECT_CPU),simulator)
 #include $(PROJECT_DIR)/hw_layer/drivers/flash/w25q/w25q_single_spi.mk
 BOARDCPPSRC += \
-    $(BOARD_DIR)/board_configuration.cpp
+    $(BOARD_DIR)/board_configuration.cpp \
+    $(BOARD_DIR)/sd.cpp
 #    $(BOARD_DIR)/board_storage.cpp
 BOARDINC += $(BOARD_DIR)
 DDEFS += -DLED_CRITICAL_ERROR_BRAIN_PIN=Gpio::Unassigned
