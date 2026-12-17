@@ -87,35 +87,17 @@ static void customBoardDefaultConfiguration() {
     /* Analog Sensors (Strictly 0-3.3V max on SkyStar PRO) */
     engineConfiguration->clt.adcChannel = EFI_ADC_0;             // PA0
     engineConfiguration->tps1_1AdcChannel = EFI_ADC_1;           // PA1
-    engineConfiguration->oilPressure.hwChannel = EFI_ADC_2;      // PA2
+    engineConfiguration->oilPressure.hwChannel = EFI_ADC_NONE;      // PA2
     engineConfiguration->map.sensor.hwChannel = EFI_ADC_3;       // PA3
-    engineConfiguration->auxLinear1.hwChannel = EFI_ADC_9;       // PB1
+    engineConfiguration->auxLinear1.hwChannel = EFI_ADC_NONE;       // PB1
     engineConfiguration->auxTempSensor1.adcChannel = EFI_ADC_NONE; // PC0
-    engineConfiguration->auxLinear2.hwChannel = EFI_ADC_11;      // PC1
+    engineConfiguration->auxLinear2.hwChannel = EFI_ADC_NONE;      // PC1
     engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_NONE; // PC2
     engineConfiguration->iat.adcChannel = EFI_ADC_15;            // PC5
     engineConfiguration->analogInputDividerCoefficient = (4.7f + 6.8f) / 6.8f; // 1.691176f
 
 	engineConfiguration->tpsMin = convertVoltageTo10bitADC(0.50f);
     engineConfiguration->tpsMax = convertVoltageTo10bitADC(4.50f);
-    engineConfiguration->tpsErrorDetectionTooLow = 0.00f;
-    engineConfiguration->tpsErrorDetectionTooHigh = 5.1f;
-	
-    /* Analog Scaling, Oil Pressure */
-    engineConfiguration->oilPressure.v1 = 0.30f;
-    engineConfiguration->oilPressure.value1 = 0.0f;
-    engineConfiguration->oilPressure.v2 = 2.70f;
-    engineConfiguration->oilPressure.value2 = 689.48f;
-
-    engineConfiguration->auxLinear1.v1 = 0.50f;
-    engineConfiguration->auxLinear1.value1 = 0.0f;
-    engineConfiguration->auxLinear1.v2 = 4.50f;
-    engineConfiguration->auxLinear1.value2 = 1000.0f;
-
-    engineConfiguration->auxLinear2.v1 = 0.50f;
-    engineConfiguration->auxLinear2.value1 = 0.0f;
-    engineConfiguration->auxLinear2.v2 = 4.50f;
-    engineConfiguration->auxLinear2.value2 = 1000.0f;
 
     /* CAN Bus (CAN1 on PD0 / PD1, CAN2 disabled) */
     engineConfiguration->canRxPin = Gpio::D0;
