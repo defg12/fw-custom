@@ -1,5 +1,6 @@
 #pragma once
 
-#define HAL_USE_SDC TRUE
-
 #include_next "halconf.h"
+
+#undef HAL_USE_SDC
+#define HAL_USE_SDC TRUE
