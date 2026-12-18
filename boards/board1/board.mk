@@ -12,7 +12,7 @@ DDEFS += -DEFI_STORAGE_INT_FLASH=TRUE
 DDEFS += -DEFI_I2C_SUPPORT=FALSE
 DDEFS += -DSKIP_CAN2_INIT=TRUE
 DDEFS += -DEFI_BLUETOOTH=FALSE
-USE_OPT += -Wl,--wrap=sdc_lld_is_write_protected -Wl,--wrap=disk_write
+USE_OPT += -Wl,--wrap=sdc_lld_is_write_protected -Wl,--wrap=disk_write -Wl,--wrap=sdc_lld_wait_transaction_end
 #DDEFS += -DEFI_SDC_DEVICE=SDCD1
 #DDEFS += -DHAL_USE_SDC=TRUE
 #DDEFS += -DSTM32_SDC_USE_SDIO1=TRUE
