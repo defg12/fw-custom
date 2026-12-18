@@ -26,6 +26,12 @@ bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
 
 int __real_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count);
 int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count) {
+	   if (SDCD1.sdio != nullptr) {
+        uint32_t clkcr = SDCD1.sdio->CLKCR;
+        if ((clkcr & 0xFFU) < 6U) {
+            SDCD1.sdio->CLKCR = (clkcr & ~0xFFU) | 6U;
+        }
+    }
     int res = __real_disk_write(pdrv, buff, sector, count);
     if (res != 0) {
         efiPrintf("DISK_WRITE FAIL: res=%d state=%d wp=%d err=0x%08lx STA=0x%08lx",
