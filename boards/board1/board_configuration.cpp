@@ -18,49 +18,101 @@ Gpio getErrorLedPin() {
 }
 
 #if HAL_USE_SDC
-#include "diskio.h"
-
 extern "C" {
 bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
     (void)sdcp;
     return false;
 }
 
-int __real_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count);
-
-// Normal SRAM bounce buffer (0x2000xxxx) accessible by DMA2, unlike CCM RAM (0x1000xxxx)
 static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
-static uint8_t sramReadVerifyBuf[512] __attribute__((aligned(4)));
+
+// Direct polled single-block SDIO write (bypasses ChibiOS SDIOv1 DMA write quirks)
+static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uint32_t *buf32) {
+    SDIO_TypeDef *sdio = sdcp->sdio;
+
+    // 1. Wait until card is no longer busy on D0 (PC8)
+    uint32_t busyWait = 0;
+    while (((GPIOC->IDR >> 8) & 1U) == 0U) {
+        if (++busyWait > 10000000U) {
+            return 1; // Card stuck busy before write
+        }
+    }
+
+    // 2. Convert block address to byte address for SDSC (<2GB) cards
+    uint32_t addr = (sdcp->cardmode & SDC_MODE_HIGH_CAPACITY) ? sector : (sector * 512U);
+
+    // 3. Configure Data Path State Machine BEFORE CMD24 (no DMA, 512-byte block)
+    sdio->ICR = 0xFFFFFFFFU;
+    sdio->DTIMER = 0x02DC6C00U; // ~2 seconds
+    sdio->DLEN = 512U;
+    sdio->DCTRL = SDIO_DCTRL_DBLOCKSIZE_3 | SDIO_DCTRL_DBLOCKSIZE_0 | SDIO_DCTRL_DTEN;
+
+    // 4. Send CMD24 (WRITE_SINGLE_BLOCK)
+    sdio->ARG = addr;
+    sdio->CMD = 24U | SDIO_CMD_WAITRESP_0 | SDIO_CMD_CPSMEN;
+
+    // Wait for CMD24 response (CMDREND) or error
+    while ((sdio->STA & (SDIO_STA_CMDREND | SDIO_STA_CTIMEOUT | SDIO_STA_CCRCFAIL)) == 0U) {}
+    if ((sdio->STA & SDIO_STA_CMDREND) == 0U) {
+        sdio->DCTRL = 0U;
+        sdio->ICR = 0xFFFFFFFFU;
+        return 2; // CMD24 failed
+    }
+    sdio->ICR = SDIO_ICR_CMDRENDC;
+
+    // 5. Push 128 words (512 bytes) into SDIO->FIFO via CPU polling
+    uint32_t words = 0;
+    while (words < 128U) {
+        uint32_t sta = sdio->STA;
+        if (sta & (SDIO_STA_DCRCFAIL | SDIO_STA_DTIMEOUT | SDIO_STA_TXUNDERR)) {
+            sdio->DCTRL = 0U;
+            sdio->ICR = 0xFFFFFFFFU;
+            return 3; // Data error during FIFO push
+        }
+        if ((sta & SDIO_STA_TXFIFOF) == 0U) {
+            sdio->FIFO = buf32[words++];
+        }
+    }
+
+    // 6. Wait for DATAEND (all bytes + CRC clocked out and card CRC token received)
+    while ((sdio->STA & (SDIO_STA_DATAEND | SDIO_STA_DCRCFAIL | SDIO_STA_DTIMEOUT | SDIO_STA_TXUNDERR)) == 0U) {}
+    uint32_t endSta = sdio->STA;
+    sdio->DCTRL = 0U;
+    sdio->ICR = 0xFFFFFFFFU;
+
+    if ((endSta & SDIO_STA_DATAEND) == 0U) {
+        return 4; // Failed waiting for DATAEND
+    }
+
+    // 7. Wait for card to finish internal NAND flash programming (D0 returns HIGH)
+    busyWait = 0;
+    while (((GPIOC->IDR >> 8) & 1U) == 0U) {
+        if (++busyWait > 10000000U) {
+            return 5; // Card timed out during flash programming
+        }
+    }
+
+    return 0;
+}
 
 int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count) {
+    (void)pdrv;
+    if (SDCD1.state != BLK_READY || SDCD1.sdio == nullptr) {
+        return 1;
+    }
+
     for (unsigned int i = 0; i < count; i++) {
         const uint8_t *src = buff + (i * 512U);
-        if ((uintptr_t)src < 0x20000000U) {
+        // Copy into aligned SRAM buffer if unaligned or in CCM RAM
+        if (((uintptr_t)src < 0x20000000U) || (((uintptr_t)src & 3U) != 0U)) {
             memcpy(sramWriteBounceBuf, src, 512U);
             src = sramWriteBounceBuf;
         }
 
-        int d0_before = (int)((GPIOC->IDR >> 8) & 1U);
-        int res = __real_disk_write(pdrv, src, sector + i, 1U);
-        if (res != 0) {
-            int d0_now = (int)((GPIOC->IDR >> 8) & 1U);
-            chThdSleepMilliseconds(20);
-            int d0_later = (int)((GPIOC->IDR >> 8) & 1U);
-
-            memset(sramReadVerifyBuf, 0, 512U);
-            DRESULT rres = disk_read(pdrv, sramReadVerifyBuf, 0, 1);
-
-            efiPrintf("SINGLE BLOCK FAIL: i=%u/%u err=0x%02lx D0=%d->%d->%d | READ SEC0: rres=%d sig=%02x %02x",
-                      i,
-                      count,
-                      (uint32_t)SDCD1.errors,
-                      d0_before,
-                      d0_now,
-                      d0_later,
-                      (int)rres,
-                      sramReadVerifyBuf[510],
-                      sramReadVerifyBuf[511]);
-            return res;
+        int err = stm32f4_sdio_write_sector(&SDCD1, sector + i, reinterpret_cast<const uint32_t *>(src));
+        if (err != 0) {
+            efiPrintf("POLLED WRITE FAIL: step=%d sec=%lu", err, (unsigned long)(sector + i));
+            return 1;
         }
     }
     return 0;
