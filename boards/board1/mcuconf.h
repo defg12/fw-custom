@@ -23,7 +23,7 @@
 #define STM32_SDC_SDIO_DMA_PRIORITY         3
 
 #undef STM32_SDC_SDIO_4BIT
-#define STM32_SDC_SDIO_4BIT                 FALSE
+#define STM32_SDC_SDIO_4BIT                 True
   
 #undef STM32_ADC_ADC1_DMA_PRIORITY
 #define STM32_ADC_ADC1_DMA_PRIORITY         1 
