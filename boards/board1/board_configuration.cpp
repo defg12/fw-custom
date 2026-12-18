@@ -33,7 +33,7 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
     // Enable Hardware Flow Control (1U << 14) + CLKDIV=6 (6 MHz) to prevent TX FIFO underrun
     if (SDCD1.sdio != nullptr) {
         uint32_t clkcr = SDCD1.sdio->CLKCR;
-        SDCD1.sdio->CLKCR = (clkcr & ~0xFFU) | 6U | (1U << 14);
+        SDCD1.sdio->CLKCR = ((clkcr & ~0xFFU) | 6U) & ~(1U << 14);
     }
 
     // Bounce buffers in CCM RAM (0x1000xxxx) or Flash (0x0800xxxx) through normal SRAM
