@@ -30,19 +30,6 @@ int __real_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
 static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
 
 int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count) {
-    // Cleanly gate SDIO_CK before changing CLKDIV=6 (6 MHz) so clock phase never glitches
-    if (SDCD1.sdio != nullptr) {
-        uint32_t clkcr = SDCD1.sdio->CLKCR;
-        if ((clkcr & 0xFFU) != 6U) {
-            SDCD1.sdio->CLKCR = clkcr & ~(SDIO_CLKCR_CLKEN | SDIO_CLKCR_HWFC_EN);
-            __NOP(); __NOP(); __NOP(); __NOP();
-            uint32_t new_clkcr = (clkcr & ~(0xFFU | SDIO_CLKCR_HWFC_EN)) | 6U;
-            SDCD1.sdio->CLKCR = new_clkcr & ~SDIO_CLKCR_CLKEN;
-            __NOP(); __NOP(); __NOP(); __NOP();
-            SDCD1.sdio->CLKCR = new_clkcr | SDIO_CLKCR_CLKEN;
-        }
-    }
-
     // Bounce buffers in CCM RAM (0x1000xxxx) or Flash (0x0800xxxx) through normal SRAM
     if ((uintptr_t)buff < 0x20000000U) {
         for (unsigned int i = 0; i < count; i++) {
@@ -50,10 +37,11 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
             int d0_before = (int)((GPIOC->IDR >> 8) & 1U);
             int res = __real_disk_write(pdrv, sramWriteBounceBuf, sector + i, 1U);
             if (res != 0) {
-                efiPrintf("BOUNCE FAIL: err=0x%02lx D0_PRE=%d D0_POST=%d",
-                          (uint32_t)SDCD1.errors,
-                          d0_before,
-                          (int)((GPIOC->IDR >> 8) & 1U));
+                int d0_now = (int)((GPIOC->IDR >> 8) & 1U);
+                chThdSleepMilliseconds(20);
+                int d0_later = (int)((GPIOC->IDR >> 8) & 1U);
+                efiPrintf("BOUNCE FAIL: err=0x%02lx D0_PRE=%d D0_NOW=%d D0_20MS=%d",
+                          (uint32_t)SDCD1.errors, d0_before, d0_now, d0_later);
                 return res;
             }
         }
@@ -63,15 +51,17 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
     int d0_before = (int)((GPIOC->IDR >> 8) & 1U);
     int res = __real_disk_write(pdrv, buff, sector, count);
     if (res != 0) {
-        efiPrintf("FAIL: err=0x%02lx D0_PRE=%d D0_POST=%d",
-                  (uint32_t)SDCD1.errors,
-                  d0_before,
-                  (int)((GPIOC->IDR >> 8) & 1U));
+        int d0_now = (int)((GPIOC->IDR >> 8) & 1U);
+        chThdSleepMilliseconds(20);
+        int d0_later = (int)((GPIOC->IDR >> 8) & 1U);
+        efiPrintf("FAIL: err=0x%02lx D0_PRE=%d D0_NOW=%d D0_20MS=%d",
+                  (uint32_t)SDCD1.errors, d0_before, d0_now, d0_later);
     }
     return res;
 }
 }
 #endif
+
 static void customBoardInitHardware() {
     /* Configure SkyStar microSD slot pins for SDIO (AF12) with 50 MHz slew rate */
     palSetPadMode(GPIOC, 8,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
