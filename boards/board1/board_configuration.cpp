@@ -33,7 +33,7 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
     // 1. Wait until card is no longer busy on D0 (PC8)
     uint32_t busyWait = 0;
     while (((GPIOC->IDR >> 8) & 1U) == 0U) {
-        if (++busyWait > 10000000U) {
+        if (++busyWait > 20000000U) {
             return 1; // Card stuck busy before write
         }
     }
@@ -41,9 +41,9 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
     // 2. Convert block address to byte address for SDSC (<2GB) cards
     uint32_t addr = (sdcp->cardmode & SDC_MODE_HIGH_CAPACITY) ? sector : (sector * 512U);
 
-    // 3. Configure Data Path State Machine BEFORE CMD24 (no DMA, 512-byte block)
+    // 3. Configure Data Path State Machine BEFORE CMD24 (max timeout 0xFFFFFFFF)
     sdio->ICR = 0xFFFFFFFFU;
-    sdio->DTIMER = 0x02DC6C00U; // ~2 seconds
+    sdio->DTIMER = 0xFFFFFFFFU;
     sdio->DLEN = 512U;
     sdio->DCTRL = SDIO_DCTRL_DBLOCKSIZE_3 | SDIO_DCTRL_DBLOCKSIZE_0 | SDIO_DCTRL_DTEN;
 
@@ -51,7 +51,6 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
     sdio->ARG = addr;
     sdio->CMD = 24U | SDIO_CMD_WAITRESP_0 | SDIO_CMD_CPSMEN;
 
-    // Wait for CMD24 response (CMDREND) or error
     while ((sdio->STA & (SDIO_STA_CMDREND | SDIO_STA_CTIMEOUT | SDIO_STA_CCRCFAIL)) == 0U) {}
     if ((sdio->STA & SDIO_STA_CMDREND) == 0U) {
         sdio->DCTRL = 0U;
@@ -74,20 +73,21 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
         }
     }
 
-    // 6. Wait for DATAEND (all bytes + CRC clocked out and card CRC token received)
-    while ((sdio->STA & (SDIO_STA_DATAEND | SDIO_STA_DCRCFAIL | SDIO_STA_DTIMEOUT | SDIO_STA_TXUNDERR)) == 0U) {}
+    // 6. Wait for DATAEND or DBCKEND (Data Block End)
+    while ((sdio->STA & (SDIO_STA_DATAEND | SDIO_STA_DBCKEND | SDIO_STA_DCRCFAIL | SDIO_STA_DTIMEOUT | SDIO_STA_TXUNDERR)) == 0U) {}
     uint32_t endSta = sdio->STA;
     sdio->DCTRL = 0U;
     sdio->ICR = 0xFFFFFFFFU;
 
-    if ((endSta & SDIO_STA_DATAEND) == 0U) {
-        return 4; // Failed waiting for DATAEND
+    if ((endSta & (SDIO_STA_DATAEND | SDIO_STA_DBCKEND)) == 0U) {
+        efiPrintf("STEP4 STA=0x%08lx", endSta);
+        return 4; // Failed waiting for DATAEND/DBCKEND
     }
 
     // 7. Wait for card to finish internal NAND flash programming (D0 returns HIGH)
     busyWait = 0;
     while (((GPIOC->IDR >> 8) & 1U) == 0U) {
-        if (++busyWait > 10000000U) {
+        if (++busyWait > 20000000U) {
             return 5; // Card timed out during flash programming
         }
     }
