@@ -151,6 +151,22 @@ static void customBoardDefaultConfiguration() {
         engineConfiguration->camInputs[i] = Gpio::Unassigned;
     }
 
+	engineConfiguration->binarySerialTxPin = Gpio::Unassigned;
+	engineConfiguration->binarySerialRxPin = Gpio::Unassigned;
+	engineConfiguration->gps_rx_pin = Gpio::Unassigned;
+	engineConfiguration->gps_tx_pin = Gpio::Unassigned;
+
+	// 2. Disable all SPI buses (prevents SPI3 from claiming PC10/PC11/PC12)
+	engineConfiguration->is_enabled_spi_1 = false;
+	engineConfiguration->is_enabled_spi_2 = false;
+	engineConfiguration->is_enabled_spi_3 = false;
+	engineConfiguration->spi1mosiPin = Gpio::Unassigned;
+	engineConfiguration->spi1misoPin = Gpio::Unassigned;
+	engineConfiguration->spi1sckPin  = Gpio::Unassigned;
+	engineConfiguration->spi3mosiPin = Gpio::Unassigned;
+	engineConfiguration->spi3misoPin = Gpio::Unassigned;
+	engineConfiguration->spi3sckPin  = Gpio::Unassigned;
+	
     /* Enable SD Card via 4-bit SDIO */
     engineConfiguration->isSdCardEnabled = true;
     engineConfiguration->sdCardCsPin = Gpio::Unassigned;
