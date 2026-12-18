@@ -19,20 +19,9 @@ Gpio getErrorLedPin() {
 
 #if HAL_USE_SDC
 extern "C" {
-static uint32_t lastOrigDtimer = 0;
-
 bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
     (void)sdcp;
     return false;
-}
-
-bool __real_sdc_lld_wait_transaction_end(SDCDriver *sdcp, uint32_t n, uint32_t *resp);
-bool __wrap_sdc_lld_wait_transaction_end(SDCDriver *sdcp, uint32_t n, uint32_t *resp) {
-    if (sdcp != nullptr && sdcp->sdio != nullptr) {
-        lastOrigDtimer = sdcp->sdio->DTIMER;
-        sdcp->sdio->DTIMER = 0xFFFFFFFFU;
-    }
-    return __real_sdc_lld_wait_transaction_end(sdcp, n, resp);
 }
 
 int __real_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count);
@@ -41,40 +30,38 @@ int __real_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
 static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
 
 int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count) {
-    // Bounce buffers in CCM RAM (0x1000xxxx) or Flash (0x0800xxxx) through normal SRAM
-    if ((uintptr_t)buff < 0x20000000U) {
-        for (unsigned int i = 0; i < count; i++) {
-            memcpy(sramWriteBounceBuf, buff + (i * 512U), 512U);
-            int d0_before = (int)((GPIOC->IDR >> 8) & 1U);
-            int res = __real_disk_write(pdrv, sramWriteBounceBuf, sector + i, 1U);
-            if (res != 0) {
-                int d0_now = (int)((GPIOC->IDR >> 8) & 1U);
-                chThdSleepMilliseconds(20);
-                int d0_later = (int)((GPIOC->IDR >> 8) & 1U);
-                efiPrintf("BOUNCE FAIL: err=0x%02lx DT_ORIG=0x%08lx DT_END=0x%08lx D0=%d->%d->%d",
-                          (uint32_t)SDCD1.errors, lastOrigDtimer, (uint32_t)SDCD1.sdio->DTIMER,
-                          d0_before, d0_now, d0_later);
-                return res;
-            }
+    for (unsigned int i = 0; i < count; i++) {
+        const uint8_t *src = buff + (i * 512U);
+        if ((uintptr_t)src < 0x20000000U) {
+            memcpy(sramWriteBounceBuf, src, 512U);
+            src = sramWriteBounceBuf;
         }
-        return 0;
-    }
 
-    int d0_before = (int)((GPIOC->IDR >> 8) & 1U);
-    int res = __real_disk_write(pdrv, buff, sector, count);
-    if (res != 0) {
-        int d0_now = (int)((GPIOC->IDR >> 8) & 1U);
-        chThdSleepMilliseconds(20);
-        int d0_later = (int)((GPIOC->IDR >> 8) & 1U);
-        efiPrintf("FAIL: err=0x%02lx DT_ORIG=0x%08lx DT_END=0x%08lx D0=%d->%d->%d",
-                  (uint32_t)SDCD1.errors, lastOrigDtimer, (uint32_t)SDCD1.sdio->DTIMER,
-                  d0_before, d0_now, d0_later);
+        int d0_before = (int)((GPIOC->IDR >> 8) & 1U);
+        int res = __real_disk_write(pdrv, src, sector + i, 1U);
+        if (res != 0) {
+            int d0_now = (int)((GPIOC->IDR >> 8) & 1U);
+            chThdSleepMilliseconds(20);
+            int d0_later = (int)((GPIOC->IDR >> 8) & 1U);
+            efiPrintf("SINGLE BLOCK FAIL: i=%u/%u res=%d err=0x%08lx STA=0x%08lx DTIMER=0x%08lx NDTR=%lu HISR=0x%08lx D0=%d->%d->%d",
+                      i,
+                      count,
+                      res,
+                      (uint32_t)SDCD1.errors,
+                      (uint32_t)SDCD1.sdio->STA,
+                      (uint32_t)SDCD1.sdio->DTIMER,
+                      (uint32_t)DMA2_Stream6->NDTR,
+                      (uint32_t)DMA2->HISR,
+                      d0_before,
+                      d0_now,
+                      d0_later);
+            return res;
+        }
     }
-    return res;
+    return 0;
 }
 }
 #endif
-
 
 static void customBoardInitHardware() {
     /* Configure SkyStar microSD slot pins for SDIO (AF12) with 50 MHz slew rate */
