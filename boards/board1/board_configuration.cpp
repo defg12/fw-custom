@@ -27,26 +27,26 @@ bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
 static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
 static uint32_t totalSectorsWritten = 0;
 
-// Direct polled single-block SDIO write in true 1-bit mode at 24 MHz (BYPASS cleared)
+// Direct polled single-block SDIO write in 4-bit mode at 24 MHz (BYPASS cleared)
 static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uint32_t *buf32) {
     SDIO_TypeDef *sdio = sdcp->sdio;
 
-    // 0. Clear WIDBUS (1-bit), BYPASS (use CLKDIV), and HWFC_EN; set CLKDIV=0 (24 MHz)
+    // 0. Ensure 4-bit bus width (WIDBUS_0) and 24 MHz clock (CLKDIV=0, BYPASS=0, HWFC_EN=0)
     uint32_t clkcr = sdio->CLKCR;
-    if ((clkcr & SDIO_CLKCR_WIDBUS) != 0U) {
+    if ((clkcr & SDIO_CLKCR_WIDBUS) != SDIO_CLKCR_WIDBUS_0) {
         sdio->ICR = 0xFFFFFFFFU;
         sdio->ARG = sdcp->rca;
         sdio->CMD = 55U | SDIO_CMD_WAITRESP_0 | SDIO_CMD_CPSMEN;
         while ((sdio->STA & (SDIO_STA_CMDREND | SDIO_STA_CTIMEOUT | SDIO_STA_CCRCFAIL)) == 0U) {}
 
         sdio->ICR = 0xFFFFFFFFU;
-        sdio->ARG = 0U;
+        sdio->ARG = 2U; // 2 = 4-bit bus width
         sdio->CMD = 6U | SDIO_CMD_WAITRESP_0 | SDIO_CMD_CPSMEN;
         while ((sdio->STA & (SDIO_STA_CMDREND | SDIO_STA_CTIMEOUT | SDIO_STA_CCRCFAIL)) == 0U) {}
         sdio->ICR = 0xFFFFFFFFU;
     }
     clkcr &= ~(SDIO_CLKCR_WIDBUS | SDIO_CLKCR_BYPASS | SDIO_CLKCR_HWFC_EN | 0xFFU);
-    sdio->CLKCR = clkcr | 0U;
+    sdio->CLKCR = clkcr | SDIO_CLKCR_WIDBUS_0 | 0U;
 
     // 1. Wait until card is no longer busy on D0 (PC8), yielding so watchdog never trips
     uint32_t busyWait = 0;
@@ -74,8 +74,8 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
     }
     sdio->ICR = SDIO_ICR_CMDRENDC;
 
-    // 4. Arm Data Path State Machine (DTEN=1) AFTER CMD24 response
-    sdio->DTIMER = 0x02DC6C00U;
+    // 4. Arm Data Path State Machine (DTEN=1) AFTER CMD24 response with max DTIMER
+    sdio->DTIMER = 0xFFFFFFFFU;
     sdio->DLEN = 512U;
     sdio->DCTRL = SDIO_DCTRL_DBLOCKSIZE_3 | SDIO_DCTRL_DBLOCKSIZE_0 | SDIO_DCTRL_DTEN;
 
@@ -100,7 +100,7 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
     sdio->ICR = 0xFFFFFFFFU;
 
     if ((endSta & (SDIO_STA_DATAEND | SDIO_STA_DBCKEND)) == 0U) {
-        efiPrintf("STEP4 STA=0x%08lx", endSta);
+        efiPrintf("STEP4 STA=0x%08lx CLKCR=0x%08lx", endSta, (uint32_t)sdio->CLKCR);
         return 4;
     }
 
@@ -118,37 +118,37 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
     return 0;
 }
 
-int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count) {
-    (void)pdrv;
-    if (SDCD1.state != BLK_READY || SDCD1.sdio == nullptr) {
-        return 1;
+bool __wrap_sdc_lld_write(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t blocks) {
+    if (sdcp == nullptr || sdcp->sdio == nullptr) {
+        return HAL_FAILED;
     }
 
-    for (unsigned int i = 0; i < count; i++) {
-        const uint8_t *src = buff + (i * 512U);
+    for (uint32_t i = 0; i < blocks; i++) {
+        const uint8_t *src = buf + (i * 512U);
         if (((uintptr_t)src < 0x20000000U) || (((uintptr_t)src & 3U) != 0U)) {
             memcpy(sramWriteBounceBuf, src, 512U);
             src = sramWriteBounceBuf;
         }
 
-        int err = stm32f4_sdio_write_sector(&SDCD1, sector + i, reinterpret_cast<const uint32_t *>(src));
+        int err = stm32f4_sdio_write_sector(sdcp, startblk + i, reinterpret_cast<const uint32_t *>(src));
         if (err != 0) {
-            efiPrintf("POLLED WRITE FAIL: step=%d sec=%lu", err, (unsigned long)(sector + i));
-            return 1;
+            efiPrintf("SDC_LLD_WRITE FAIL: step=%d sec=%lu", err, (unsigned long)(startblk + i));
+            return HAL_FAILED;
         }
 
         totalSectorsWritten++;
         if (totalSectorsWritten == 1U || (totalSectorsWritten % 500U) == 0U) {
             efiPrintf("SD WRITE OK: total=%lu sec=%lu",
-                      (unsigned long)totalSectorsWritten, (unsigned long)(sector + i));
+                      (unsigned long)totalSectorsWritten, (unsigned long)(startblk + i));
         }
 
         chThdYield();
     }
-    return 0;
+    return HAL_SUCCESS;
 }
 }
 #endif
+
 
 static void customBoardInitHardware() {
     /* Configure SkyStar microSD slot pins for SDIO (AF12) with 50 MHz slew rate */
