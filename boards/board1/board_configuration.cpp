@@ -26,7 +26,7 @@ Gpio getErrorLedPin() {
         bool __real_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n);
 		bool __wrap_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n) {
     		bool res = __real_sdcWrite(sdcp, startblk, buf, n);
-    		if (res != HAL_RET_SUCCESS) {
+    		if (res == HAL_FAILED) {
         	efiPrintf("SD WRITE FAIL: err=0x%08lx STA=0x%08lx CLKCR=0x%08lx",
                   (uint32_t)sdcp->errors,
                   (uint32_t)sdcp->sdio->STA,
@@ -114,7 +114,7 @@ static void customBoardDefaultConfiguration() {
     }
 
     /* Enable SD Card via 4-bit SDIO */
-    engineConfiguration->isSdCardEnabled = false;
+    engineConfiguration->isSdCardEnabled = true;
     engineConfiguration->sdCardCsPin = Gpio::Unassigned;
     engineConfiguration->sdCardSpiDevice = SPI_NONE;
 	
