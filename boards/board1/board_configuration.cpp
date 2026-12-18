@@ -2,7 +2,8 @@
 #include "board_overrides.h"
 
 Gpio getCommsLedPin() {
-	return Gpio::B2;
+	return Gpio::Unassigned;
+	//return Gpio::B2;
 }
 
 Gpio getRunningLedPin() {
@@ -17,6 +18,7 @@ Gpio getErrorLedPin() {
 	return Gpio::Unassigned;
 }
 
+/*
 #if HAL_USE_SDC
 extern "C" {
 bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
@@ -148,7 +150,7 @@ bool __wrap_sdc_lld_write(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf
 }
 }
 #endif
-
+*/
 
 static void customBoardInitHardware() {
     /* Configure SkyStar microSD slot pins for SDIO (AF12) with 50 MHz slew rate */
