@@ -30,14 +30,24 @@ int __real_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
 static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
 
 int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count) {
-    // If buff is in CCM RAM (0x1000xxxx) or Flash (0x0800xxxx), DMA2 cannot read it directly
+    // Enable Hardware Flow Control (1U << 14) + CLKDIV=6 (6 MHz) to prevent TX FIFO underrun
+    if (SDCD1.sdio != nullptr) {
+        uint32_t clkcr = SDCD1.sdio->CLKCR;
+        SDCD1.sdio->CLKCR = (clkcr & ~0xFFU) | 6U | (1U << 14);
+    }
+
+    // Bounce buffers in CCM RAM (0x1000xxxx) or Flash (0x0800xxxx) through normal SRAM
     if ((uintptr_t)buff < 0x20000000U) {
         for (unsigned int i = 0; i < count; i++) {
             memcpy(sramWriteBounceBuf, buff + (i * 512U), 512U);
             int res = __real_disk_write(pdrv, sramWriteBounceBuf, sector + i, 1U);
             if (res != 0) {
-                efiPrintf("DISK_WRITE BOUNCE FAIL: res=%d buff=%p err=0x%08lx",
-                          res, buff, (uint32_t)SDCD1.errors);
+                efiPrintf("DISK_WRITE BOUNCE FAIL: res=%d err=0x%08lx NDTR=%lu CR=0x%08lx HISR=0x%08lx",
+                          res,
+                          (uint32_t)SDCD1.errors,
+                          (uint32_t)DMA2_Stream6->NDTR,
+                          (uint32_t)DMA2_Stream6->CR,
+                          (uint32_t)DMA2->HISR);
                 return res;
             }
         }
@@ -46,13 +56,12 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
 
     int res = __real_disk_write(pdrv, buff, sector, count);
     if (res != 0) {
-        efiPrintf("DISK_WRITE FAIL: res=%d buff=%p state=%d wp=%d err=0x%08lx STA=0x%08lx",
+        efiPrintf("DISK_WRITE FAIL: res=%d err=0x%08lx NDTR=%lu CR=0x%08lx HISR=0x%08lx",
                   res,
-                  buff,
-                  (int)SDCD1.state,
-                  (int)blkIsWriteProtected(&SDCD1),
                   (uint32_t)SDCD1.errors,
-                  (uint32_t)SDCD1.sdio->STA);
+                  (uint32_t)DMA2_Stream6->NDTR,
+                  (uint32_t)DMA2_Stream6->CR,
+                  (uint32_t)DMA2->HISR);
     }
     return res;
 }
