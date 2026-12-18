@@ -6,6 +6,12 @@
 #undef STM32_SDC_USE_SDIO
 #define STM32_SDC_USE_SDIO                  TRUE
 
+#undef STM32_SDC_SDIO_DMA_STREAM
+#define STM32_SDC_SDIO_DMA_STREAM           STM32_DMA_STREAM_ID(2, 3)
+
+#undef STM32_SDC_SDIO_DMA_PRIORITY
+#define STM32_SDC_SDIO_DMA_PRIORITY         3
+  
 //#undef STM32_SDC_SDIO_DMA_PRIORITY
 //#define STM32_SDC_SDIO_DMA_PRIORITY         3
 
@@ -17,8 +23,9 @@
 
 // #undef STM32_SDC_SDIO_4BIT
 // #define STM32_SDC_SDIO_4BIT                 TRUE
-//#undef STM32_SDC_SDIO_4BIT
-//#define STM32_SDC_SDIO_4BIT                 FALSE
+
+#undef STM32_SDC_SDIO_4BIT
+#define STM32_SDC_SDIO_4BIT                 FALSE
 
 //#undef STM32_SDC_SDIO_UNALIGNED_SUPPORT
 //#define STM32_SDC_SDIO_UNALIGNED_SUPPORT    TRUE
