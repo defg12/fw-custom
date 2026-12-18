@@ -11,6 +11,8 @@ DDEFS += -DEFI_STORAGE_MFS=FALSE
 DDEFS += -DEFI_STORAGE_INT_FLASH=TRUE
 DDEFS += -DEFI_I2C_SUPPORT=FALSE
 DDEFS += -DSKIP_CAN2_INIT=TRUE
+DDEFS += -DEFI_BLUETOOTH=FALSE
+USE_OPT += -Wl,--wrap=sdc_lld_is_write_protected -Wl,--wrap=disk_write
 #DDEFS += -DEFI_SDC_DEVICE=SDCD1
 #DDEFS += -DHAL_USE_SDC=TRUE
 #DDEFS += -DSTM32_SDC_USE_SDIO1=TRUE
@@ -26,5 +28,5 @@ DDEFS += -DSKIP_CAN2_INIT=TRUE
 #DDEFS += -DEFI_MAX_31855=FALSE
 #DDEFS += -DEFI_CJ125=FALSE
 #DDEFS += -DEFI_LUA=FALSE
-USE_OPT += -Wl,--wrap=sdc_lld_is_write_protected -Wl,--wrap=disk_write
+#USE_OPT += -Wl,--wrap=sdc_lld_is_write_protected -Wl,--wrap=disk_write
 endif
