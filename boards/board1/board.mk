@@ -26,5 +26,5 @@ DDEFS += -DSKIP_CAN2_INIT=TRUE
 #DDEFS += -DEFI_MAX_31855=FALSE
 #DDEFS += -DEFI_CJ125=FALSE
 #DDEFS += -DEFI_LUA=FALSE
-USE_OPT += -Wl,--wrap=sdc_lld_is_write_protected -Wl,--wrap=sdcWrite
+USE_OPT += -Wl,--wrap=sdc_lld_is_write_protected -Wl,--wrap=disk_write
 endif
