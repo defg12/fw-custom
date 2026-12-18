@@ -47,36 +47,31 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
     if ((uintptr_t)buff < 0x20000000U) {
         for (unsigned int i = 0; i < count; i++) {
             memcpy(sramWriteBounceBuf, buff + (i * 512U), 512U);
+            int d0_before = (int)((GPIOC->IDR >> 8) & 1U);
             int res = __real_disk_write(pdrv, sramWriteBounceBuf, sector + i, 1U);
             if (res != 0) {
-                efiPrintf("BOUNCE FAIL: err=0x%02lx D0=%d MODC=0x%08lx AFRHC=0x%08lx MODD=0x%08lx AFRLD=0x%08lx",
+                efiPrintf("BOUNCE FAIL: err=0x%02lx D0_PRE=%d D0_POST=%d",
                           (uint32_t)SDCD1.errors,
-                          (int)((GPIOC->IDR >> 8) & 1U),
-                          (uint32_t)GPIOC->MODER,
-                          (uint32_t)GPIOC->AFRH,
-                          (uint32_t)GPIOD->MODER,
-                          (uint32_t)GPIOD->AFRL);
+                          d0_before,
+                          (int)((GPIOC->IDR >> 8) & 1U));
                 return res;
             }
         }
         return 0;
     }
 
+    int d0_before = (int)((GPIOC->IDR >> 8) & 1U);
     int res = __real_disk_write(pdrv, buff, sector, count);
     if (res != 0) {
-        efiPrintf("FAIL: err=0x%02lx D0=%d MODC=0x%08lx AFRHC=0x%08lx MODD=0x%08lx AFRLD=0x%08lx",
+        efiPrintf("FAIL: err=0x%02lx D0_PRE=%d D0_POST=%d",
                   (uint32_t)SDCD1.errors,
-                  (int)((GPIOC->IDR >> 8) & 1U),
-                  (uint32_t)GPIOC->MODER,
-                  (uint32_t)GPIOC->AFRH,
-                  (uint32_t)GPIOD->MODER,
-                  (uint32_t)GPIOD->AFRL);
+                  d0_before,
+                  (int)((GPIOC->IDR >> 8) & 1U));
     }
     return res;
 }
 }
 #endif
-
 static void customBoardInitHardware() {
     /* Configure SkyStar microSD slot pins for SDIO (AF12) with 50 MHz slew rate */
     palSetPadMode(GPIOC, 8,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
