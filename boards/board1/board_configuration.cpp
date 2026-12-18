@@ -49,13 +49,13 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
             memcpy(sramWriteBounceBuf, buff + (i * 512U), 512U);
             int res = __real_disk_write(pdrv, sramWriteBounceBuf, sector + i, 1U);
             if (res != 0) {
-                efiPrintf("BOUNCE FAIL: err=0x%02lx D0=%d MODC=0x%08lx AFRHC=0x%08lx MODD=0x%08lx AFRLD=0x%08lx",
+    			efiPrintf("BOUNCE FAIL: err=0x%02lx D0=%d MODC=0x%08lx AFRHC=0x%08lx MODD=0x%08lx AFRLD=0x%08lx",
                           (uint32_t)SDCD1.errors,
                           (int)((GPIOC->IDR >> 8) & 1U),
                           (uint32_t)GPIOC->MODER,
-                          (uint32_t)GPIOC->AFR[1],
+                          (uint32_t)GPIOC->AFRH,
                           (uint32_t)GPIOD->MODER,
-                          (uint32_t)GPIOD->AFR[0]);
+                          (uint32_t)GPIOD->AFRL);
                 return res;
             }
         }
@@ -64,14 +64,14 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
 
     int res = __real_disk_write(pdrv, buff, sector, count);
     if (res != 0) {
-        efiPrintf("FAIL: err=0x%02lx D0=%d MODC=0x%08lx AFRHC=0x%08lx MODD=0x%08lx AFRLD=0x%08lx",
+    	efiPrintf("FAIL: err=0x%02lx D0=%d MODC=0x%08lx AFRHC=0x%08lx MODD=0x%08lx AFRLD=0x%08lx",
                   (uint32_t)SDCD1.errors,
                   (int)((GPIOC->IDR >> 8) & 1U),
                   (uint32_t)GPIOC->MODER,
-                  (uint32_t)GPIOC->AFR[1],
+                  (uint32_t)GPIOC->AFRH,
                   (uint32_t)GPIOD->MODER,
-                  (uint32_t)GPIOD->AFR[0]);
-    }
+                  (uint32_t)GPIOD->AFRL);
+
     return res;
 }
 }
