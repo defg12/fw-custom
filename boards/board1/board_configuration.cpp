@@ -23,6 +23,17 @@ Gpio getErrorLedPin() {
     		(void)sdcp;
     		return false;
 		}
+        bool __real_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n);
+		bool __wrap_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n) {
+    		bool res = __real_sdcWrite(sdcp, startblk, buf, n);
+    		if (res != HAL_RET_SUCCESS) {
+        	efiPrintf("SD WRITE FAIL: err=0x%08lx STA=0x%08lx CLKCR=0x%08lx",
+                  (uint32_t)sdcp->errors,
+                  (uint32_t)sdcp->sdio->STA,
+                  (uint32_t)sdcp->sdio->CLKCR);
+    		}
+    		return res;
+		}
 	}
 #endif
 
