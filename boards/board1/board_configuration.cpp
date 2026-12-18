@@ -41,23 +41,22 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
     // 2. Convert block address to byte address for SDSC (<2GB) cards
     uint32_t addr = (sdcp->cardmode & SDC_MODE_HIGH_CAPACITY) ? sector : (sector * 512U);
 
-    // 3. Configure Data Path State Machine BEFORE CMD24 (max timeout 0xFFFFFFFF)
+    // 3. Send CMD24 (WRITE_SINGLE_BLOCK) FIRST before enabling DPSM (DTEN)
     sdio->ICR = 0xFFFFFFFFU;
-    sdio->DTIMER = 0xFFFFFFFFU;
-    sdio->DLEN = 512U;
-    sdio->DCTRL = SDIO_DCTRL_DBLOCKSIZE_3 | SDIO_DCTRL_DBLOCKSIZE_0 | SDIO_DCTRL_DTEN;
-
-    // 4. Send CMD24 (WRITE_SINGLE_BLOCK)
     sdio->ARG = addr;
     sdio->CMD = 24U | SDIO_CMD_WAITRESP_0 | SDIO_CMD_CPSMEN;
 
     while ((sdio->STA & (SDIO_STA_CMDREND | SDIO_STA_CTIMEOUT | SDIO_STA_CCRCFAIL)) == 0U) {}
     if ((sdio->STA & SDIO_STA_CMDREND) == 0U) {
-        sdio->DCTRL = 0U;
         sdio->ICR = 0xFFFFFFFFU;
         return 2; // CMD24 failed
     }
     sdio->ICR = SDIO_ICR_CMDRENDC;
+
+    // 4. Now arm Data Path State Machine (DTEN=1) AFTER CMD24 response
+    sdio->DTIMER = 0xFFFFFFFFU;
+    sdio->DLEN = 512U;
+    sdio->DCTRL = SDIO_DCTRL_DBLOCKSIZE_3 | SDIO_DCTRL_DBLOCKSIZE_0 | SDIO_DCTRL_DTEN;
 
     // 5. Push 128 words (512 bytes) into SDIO->FIFO via CPU polling
     uint32_t words = 0;
