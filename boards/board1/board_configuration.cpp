@@ -153,8 +153,6 @@ static void customBoardDefaultConfiguration() {
 
 	engineConfiguration->binarySerialTxPin = Gpio::Unassigned;
 	engineConfiguration->binarySerialRxPin = Gpio::Unassigned;
-	engineConfiguration->gps_rx_pin = Gpio::Unassigned;
-	engineConfiguration->gps_tx_pin = Gpio::Unassigned;
 
 	// 2. Disable all SPI buses (prevents SPI3 from claiming PC10/PC11/PC12)
 	engineConfiguration->is_enabled_spi_1 = false;
