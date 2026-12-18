@@ -19,9 +19,20 @@ Gpio getErrorLedPin() {
 
 #if HAL_USE_SDC
 extern "C" {
+static uint32_t lastOrigDtimer = 0;
+
 bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
     (void)sdcp;
     return false;
+}
+
+bool __real_sdc_lld_wait_transaction_end(SDCDriver *sdcp, uint32_t n, uint32_t *resp);
+bool __wrap_sdc_lld_wait_transaction_end(SDCDriver *sdcp, uint32_t n, uint32_t *resp) {
+    if (sdcp != nullptr && sdcp->sdio != nullptr) {
+        lastOrigDtimer = sdcp->sdio->DTIMER;
+        sdcp->sdio->DTIMER = 0xFFFFFFFFU;
+    }
+    return __real_sdc_lld_wait_transaction_end(sdcp, n, resp);
 }
 
 int __real_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count);
@@ -40,8 +51,9 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
                 int d0_now = (int)((GPIOC->IDR >> 8) & 1U);
                 chThdSleepMilliseconds(20);
                 int d0_later = (int)((GPIOC->IDR >> 8) & 1U);
-                efiPrintf("BOUNCE FAIL: err=0x%02lx D0_PRE=%d D0_NOW=%d D0_20MS=%d",
-                          (uint32_t)SDCD1.errors, d0_before, d0_now, d0_later);
+                efiPrintf("BOUNCE FAIL: err=0x%02lx DT_ORIG=0x%08lx DT_END=0x%08lx D0=%d->%d->%d",
+                          (uint32_t)SDCD1.errors, lastOrigDtimer, (uint32_t)SDCD1.sdio->DTIMER,
+                          d0_before, d0_now, d0_later);
                 return res;
             }
         }
@@ -54,13 +66,15 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
         int d0_now = (int)((GPIOC->IDR >> 8) & 1U);
         chThdSleepMilliseconds(20);
         int d0_later = (int)((GPIOC->IDR >> 8) & 1U);
-        efiPrintf("FAIL: err=0x%02lx D0_PRE=%d D0_NOW=%d D0_20MS=%d",
-                  (uint32_t)SDCD1.errors, d0_before, d0_now, d0_later);
+        efiPrintf("FAIL: err=0x%02lx DT_ORIG=0x%08lx DT_END=0x%08lx D0=%d->%d->%d",
+                  (uint32_t)SDCD1.errors, lastOrigDtimer, (uint32_t)SDCD1.sdio->DTIMER,
+                  d0_before, d0_now, d0_later);
     }
     return res;
 }
 }
 #endif
+
 
 static void customBoardInitHardware() {
     /* Configure SkyStar microSD slot pins for SDIO (AF12) with 50 MHz slew rate */
