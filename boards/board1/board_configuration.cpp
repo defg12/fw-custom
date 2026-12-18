@@ -26,19 +26,32 @@ bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
 
 static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
 
-// Direct polled single-block SDIO write at 6 MHz (bypasses 24 MHz CRC skew & DMA quirks)
+// Direct polled single-block SDIO write in true 1-bit mode
 static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uint32_t *buf32) {
     SDIO_TypeDef *sdio = sdcp->sdio;
 
-    // 0. Cleanly set SDIO_CK to 6 MHz (CLKDIV=6) without HWFC_EN
+    // 0. If SDIO is in 4-bit mode (WIDBUS != 0), switch both card & controller to 1-bit mode
     uint32_t clkcr = sdio->CLKCR;
-    if ((clkcr & 0xFFU) != 6U) {
-        sdio->CLKCR = clkcr & ~(SDIO_CLKCR_CLKEN | SDIO_CLKCR_HWFC_EN);
-        __NOP(); __NOP(); __NOP(); __NOP();
-        uint32_t new_clkcr = (clkcr & ~(0xFFU | SDIO_CLKCR_HWFC_EN)) | 6U;
-        sdio->CLKCR = new_clkcr & ~SDIO_CLKCR_CLKEN;
-        __NOP(); __NOP(); __NOP(); __NOP();
-        sdio->CLKCR = new_clkcr | SDIO_CLKCR_CLKEN;
+    if ((clkcr & SDIO_CLKCR_WIDBUS) != 0U) {
+        // Send CMD55 (APP_CMD) with card RCA
+        sdio->ICR = 0xFFFFFFFFU;
+        sdio->ARG = sdcp->rca;
+        sdio->CMD = 55U | SDIO_CMD_WAITRESP_0 | SDIO_CMD_CPSMEN;
+        while ((sdio->STA & (SDIO_STA_CMDREND | SDIO_STA_CTIMEOUT | SDIO_STA_CCRCFAIL)) == 0U) {}
+
+        // Send ACMD6 (SET_BUS_WIDTH = 0 -> 1-bit bus on D0/PC8 only)
+        sdio->ICR = 0xFFFFFFFFU;
+        sdio->ARG = 0U;
+        sdio->CMD = 6U | SDIO_CMD_WAITRESP_0 | SDIO_CMD_CPSMEN;
+        while ((sdio->STA & (SDIO_STA_CMDREND | SDIO_STA_CTIMEOUT | SDIO_STA_CCRCFAIL)) == 0U) {}
+        sdio->ICR = 0xFFFFFFFFU;
+
+        // Clear WIDBUS (bits 12:11) on STM32 SDIO to 1-bit mode + 6 MHz (CLKDIV=6)
+        clkcr &= ~(SDIO_CLKCR_WIDBUS | 0xFFU | SDIO_CLKCR_HWFC_EN);
+        sdio->CLKCR = clkcr | 6U;
+    } else if ((clkcr & 0xFFU) != 6U) {
+        clkcr &= ~(0xFFU | SDIO_CLKCR_HWFC_EN);
+        sdio->CLKCR = clkcr | 6U;
     }
 
     // 1. Wait until card is no longer busy on D0 (PC8)
@@ -90,7 +103,7 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
     sdio->ICR = 0xFFFFFFFFU;
 
     if ((endSta & (SDIO_STA_DATAEND | SDIO_STA_DBCKEND)) == 0U) {
-        efiPrintf("STEP4 STA=0x%08lx", endSta);
+        efiPrintf("STEP4 STA=0x%08lx CLKCR=0x%08lx", endSta, (uint32_t)sdio->CLKCR);
         return 4; // Failed waiting for DATAEND/DBCKEND
     }
 
@@ -129,6 +142,7 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
 }
 }
 #endif
+
 
 static void customBoardInitHardware() {
     /* Configure SkyStar microSD slot pins for SDIO (AF12) with 50 MHz slew rate */
