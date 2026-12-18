@@ -25,12 +25,13 @@ bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
 }
 
 static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
+static uint32_t totalSectorsWritten = 0;
 
-// Direct polled single-block SDIO write in true 1-bit mode at 6 MHz (BYPASS cleared)
+// Direct polled single-block SDIO write in true 1-bit mode at 24 MHz (BYPASS cleared)
 static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uint32_t *buf32) {
     SDIO_TypeDef *sdio = sdcp->sdio;
 
-    // 0. Clear WIDBUS (1-bit), BYPASS (use CLKDIV), and HWFC_EN; set CLKDIV=6 (6 MHz)
+    // 0. Clear WIDBUS (1-bit), BYPASS (use CLKDIV), and HWFC_EN; set CLKDIV=0 (24 MHz)
     uint32_t clkcr = sdio->CLKCR;
     if ((clkcr & SDIO_CLKCR_WIDBUS) != 0U) {
         sdio->ICR = 0xFFFFFFFFU;
@@ -45,13 +46,16 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
         sdio->ICR = 0xFFFFFFFFU;
     }
     clkcr &= ~(SDIO_CLKCR_WIDBUS | SDIO_CLKCR_BYPASS | SDIO_CLKCR_HWFC_EN | 0xFFU);
-    sdio->CLKCR = clkcr | 6U;
+    sdio->CLKCR = clkcr | 0U;
 
-    // 1. Wait until card is no longer busy on D0 (PC8)
+    // 1. Wait until card is no longer busy on D0 (PC8), yielding so watchdog never trips
     uint32_t busyWait = 0;
     while (((GPIOC->IDR >> 8) & 1U) == 0U) {
-        if (++busyWait > 20000000U) {
-            return 1; // Card stuck busy before write
+        if (++busyWait > 500000U) {
+            return 1;
+        }
+        if ((busyWait & 0xFFFU) == 0U) {
+            chThdYield();
         }
     }
 
@@ -66,12 +70,12 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
     while ((sdio->STA & (SDIO_STA_CMDREND | SDIO_STA_CTIMEOUT | SDIO_STA_CCRCFAIL)) == 0U) {}
     if ((sdio->STA & SDIO_STA_CMDREND) == 0U) {
         sdio->ICR = 0xFFFFFFFFU;
-        return 2; // CMD24 failed
+        return 2;
     }
     sdio->ICR = SDIO_ICR_CMDRENDC;
 
     // 4. Arm Data Path State Machine (DTEN=1) AFTER CMD24 response
-    sdio->DTIMER = 0xFFFFFFFFU;
+    sdio->DTIMER = 0x02DC6C00U;
     sdio->DLEN = 512U;
     sdio->DCTRL = SDIO_DCTRL_DBLOCKSIZE_3 | SDIO_DCTRL_DBLOCKSIZE_0 | SDIO_DCTRL_DTEN;
 
@@ -82,7 +86,7 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
         if (sta & (SDIO_STA_DCRCFAIL | SDIO_STA_DTIMEOUT | SDIO_STA_TXUNDERR)) {
             sdio->DCTRL = 0U;
             sdio->ICR = 0xFFFFFFFFU;
-            return 3; // Data error during FIFO push
+            return 3;
         }
         if ((sta & SDIO_STA_TXFIFOF) == 0U) {
             sdio->FIFO = buf32[words++];
@@ -96,15 +100,18 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
     sdio->ICR = 0xFFFFFFFFU;
 
     if ((endSta & (SDIO_STA_DATAEND | SDIO_STA_DBCKEND)) == 0U) {
-        efiPrintf("STEP4 STA=0x%08lx CLKCR=0x%08lx", endSta, (uint32_t)sdio->CLKCR);
-        return 4; // Failed waiting for DATAEND/DBCKEND
+        efiPrintf("STEP4 STA=0x%08lx", endSta);
+        return 4;
     }
 
     // 7. Wait for card to finish internal NAND flash programming (D0 returns HIGH)
     busyWait = 0;
     while (((GPIOC->IDR >> 8) & 1U) == 0U) {
-        if (++busyWait > 20000000U) {
-            return 5; // Card timed out during flash programming
+        if (++busyWait > 500000U) {
+            return 5;
+        }
+        if ((busyWait & 0xFFFU) == 0U) {
+            chThdYield();
         }
     }
 
@@ -119,7 +126,6 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
 
     for (unsigned int i = 0; i < count; i++) {
         const uint8_t *src = buff + (i * 512U);
-        // Copy into aligned SRAM buffer if unaligned or in CCM RAM
         if (((uintptr_t)src < 0x20000000U) || (((uintptr_t)src & 3U) != 0U)) {
             memcpy(sramWriteBounceBuf, src, 512U);
             src = sramWriteBounceBuf;
@@ -130,6 +136,14 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
             efiPrintf("POLLED WRITE FAIL: step=%d sec=%lu", err, (unsigned long)(sector + i));
             return 1;
         }
+
+        totalSectorsWritten++;
+        if (totalSectorsWritten == 1U || (totalSectorsWritten % 500U) == 0U) {
+            efiPrintf("SD WRITE OK: total=%lu sec=%lu",
+                      (unsigned long)totalSectorsWritten, (unsigned long)(sector + i));
+        }
+
+        chThdYield();
     }
     return 0;
 }
