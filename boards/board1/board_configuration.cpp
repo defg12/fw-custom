@@ -25,17 +25,30 @@ bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
 }
 
 int __real_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count);
+
+// Normal SRAM bounce buffer (0x2000xxxx) accessible by DMA2, unlike CCM RAM (0x1000xxxx)
+static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
+
 int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count) {
-	   if (SDCD1.sdio != nullptr) {
-        uint32_t clkcr = SDCD1.sdio->CLKCR;
-        if ((clkcr & 0xFFU) < 6U) {
-            SDCD1.sdio->CLKCR = (clkcr & ~0xFFU) | 6U;
+    // If buff is in CCM RAM (0x1000xxxx) or Flash (0x0800xxxx), DMA2 cannot read it directly
+    if ((uintptr_t)buff < 0x20000000U) {
+        for (unsigned int i = 0; i < count; i++) {
+            memcpy(sramWriteBounceBuf, buff + (i * 512U), 512U);
+            int res = __real_disk_write(pdrv, sramWriteBounceBuf, sector + i, 1U);
+            if (res != 0) {
+                efiPrintf("DISK_WRITE BOUNCE FAIL: res=%d buff=%p err=0x%08lx",
+                          res, buff, (uint32_t)SDCD1.errors);
+                return res;
+            }
         }
+        return 0;
     }
+
     int res = __real_disk_write(pdrv, buff, sector, count);
     if (res != 0) {
-        efiPrintf("DISK_WRITE FAIL: res=%d state=%d wp=%d err=0x%08lx STA=0x%08lx",
+        efiPrintf("DISK_WRITE FAIL: res=%d buff=%p state=%d wp=%d err=0x%08lx STA=0x%08lx",
                   res,
+                  buff,
                   (int)SDCD1.state,
                   (int)blkIsWriteProtected(&SDCD1),
                   (uint32_t)SDCD1.errors,
