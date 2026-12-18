@@ -30,10 +30,17 @@ int __real_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
 static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
 
 int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count) {
-    // Enable Hardware Flow Control (1U << 14) + CLKDIV=6 (6 MHz) to prevent TX FIFO underrun
+    // Cleanly gate SDIO_CK before changing CLKDIV=6 (6 MHz) so clock phase never glitches
     if (SDCD1.sdio != nullptr) {
         uint32_t clkcr = SDCD1.sdio->CLKCR;
-        SDCD1.sdio->CLKCR = ((clkcr & ~0xFFU) | 6U) & ~(1U << 14);
+        if ((clkcr & 0xFFU) != 6U) {
+            SDCD1.sdio->CLKCR = clkcr & ~(SDIO_CLKCR_CLKEN | SDIO_CLKCR_HWFC_EN);
+            __NOP(); __NOP(); __NOP(); __NOP();
+            uint32_t new_clkcr = (clkcr & ~(0xFFU | SDIO_CLKCR_HWFC_EN)) | 6U;
+            SDCD1.sdio->CLKCR = new_clkcr & ~SDIO_CLKCR_CLKEN;
+            __NOP(); __NOP(); __NOP(); __NOP();
+            SDCD1.sdio->CLKCR = new_clkcr | SDIO_CLKCR_CLKEN;
+        }
     }
 
     // Bounce buffers in CCM RAM (0x1000xxxx) or Flash (0x0800xxxx) through normal SRAM
