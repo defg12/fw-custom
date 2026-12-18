@@ -26,9 +26,20 @@ bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
 
 static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
 
-// Direct polled single-block SDIO write (bypasses ChibiOS SDIOv1 DMA write quirks)
+// Direct polled single-block SDIO write at 6 MHz (bypasses 24 MHz CRC skew & DMA quirks)
 static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uint32_t *buf32) {
     SDIO_TypeDef *sdio = sdcp->sdio;
+
+    // 0. Cleanly set SDIO_CK to 6 MHz (CLKDIV=6) without HWFC_EN
+    uint32_t clkcr = sdio->CLKCR;
+    if ((clkcr & 0xFFU) != 6U) {
+        sdio->CLKCR = clkcr & ~(SDIO_CLKCR_CLKEN | SDIO_CLKCR_HWFC_EN);
+        __NOP(); __NOP(); __NOP(); __NOP();
+        uint32_t new_clkcr = (clkcr & ~(0xFFU | SDIO_CLKCR_HWFC_EN)) | 6U;
+        sdio->CLKCR = new_clkcr & ~SDIO_CLKCR_CLKEN;
+        __NOP(); __NOP(); __NOP(); __NOP();
+        sdio->CLKCR = new_clkcr | SDIO_CLKCR_CLKEN;
+    }
 
     // 1. Wait until card is no longer busy on D0 (PC8)
     uint32_t busyWait = 0;
@@ -53,7 +64,7 @@ static int stm32f4_sdio_write_sector(SDCDriver *sdcp, uint32_t sector, const uin
     }
     sdio->ICR = SDIO_ICR_CMDRENDC;
 
-    // 4. Now arm Data Path State Machine (DTEN=1) AFTER CMD24 response
+    // 4. Arm Data Path State Machine (DTEN=1) AFTER CMD24 response
     sdio->DTIMER = 0xFFFFFFFFU;
     sdio->DLEN = 512U;
     sdio->DCTRL = SDIO_DCTRL_DBLOCKSIZE_3 | SDIO_DCTRL_DBLOCKSIZE_0 | SDIO_DCTRL_DTEN;
