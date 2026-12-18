@@ -25,9 +25,11 @@ bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
 }
 
 int __real_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count);
+int disk_read(uint8_t pdrv, uint8_t *buff, uint32_t sector, unsigned int count);
 
 // Normal SRAM bounce buffer (0x2000xxxx) accessible by DMA2, unlike CCM RAM (0x1000xxxx)
 static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
+static uint8_t sramReadVerifyBuf[512] __attribute__((aligned(4)));
 
 int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count) {
     for (unsigned int i = 0; i < count; i++) {
@@ -43,18 +45,20 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
             int d0_now = (int)((GPIOC->IDR >> 8) & 1U);
             chThdSleepMilliseconds(20);
             int d0_later = (int)((GPIOC->IDR >> 8) & 1U);
-            efiPrintf("SINGLE BLOCK FAIL: i=%u/%u res=%d err=0x%08lx STA=0x%08lx DTIMER=0x%08lx NDTR=%lu HISR=0x%08lx D0=%d->%d->%d",
+
+            memset(sramReadVerifyBuf, 0, 512U);
+            int rres = disk_read(pdrv, sramReadVerifyBuf, 0, 1);
+
+            efiPrintf("SINGLE BLOCK FAIL: i=%u/%u err=0x%02lx D0=%d->%d->%d | READ SEC0: rres=%d sig=%02x %02x",
                       i,
                       count,
-                      res,
                       (uint32_t)SDCD1.errors,
-                      (uint32_t)SDCD1.sdio->STA,
-                      (uint32_t)SDCD1.sdio->DTIMER,
-                      (uint32_t)DMA2_Stream6->NDTR,
-                      (uint32_t)DMA2->HISR,
                       d0_before,
                       d0_now,
-                      d0_later);
+                      d0_later,
+                      rres,
+                      sramReadVerifyBuf[510],
+                      sramReadVerifyBuf[511]);
             return res;
         }
     }
