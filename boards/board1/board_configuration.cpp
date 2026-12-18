@@ -18,6 +18,8 @@ Gpio getErrorLedPin() {
 }
 
 #if HAL_USE_SDC
+#include "diskio.h"
+
 extern "C" {
 bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
     (void)sdcp;
@@ -25,7 +27,6 @@ bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
 }
 
 int __real_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count);
-int disk_read(uint8_t pdrv, uint8_t *buff, uint32_t sector, unsigned int count);
 
 // Normal SRAM bounce buffer (0x2000xxxx) accessible by DMA2, unlike CCM RAM (0x1000xxxx)
 static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
@@ -47,7 +48,7 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
             int d0_later = (int)((GPIOC->IDR >> 8) & 1U);
 
             memset(sramReadVerifyBuf, 0, 512U);
-            int rres = disk_read(pdrv, sramReadVerifyBuf, 0, 1);
+            DRESULT rres = disk_read(pdrv, sramReadVerifyBuf, 0, 1);
 
             efiPrintf("SINGLE BLOCK FAIL: i=%u/%u err=0x%02lx D0=%d->%d->%d | READ SEC0: rres=%d sig=%02x %02x",
                       i,
@@ -56,7 +57,7 @@ int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsign
                       d0_before,
                       d0_now,
                       d0_later,
-                      rres,
+                      (int)rres,
                       sramReadVerifyBuf[510],
                       sramReadVerifyBuf[511]);
             return res;
