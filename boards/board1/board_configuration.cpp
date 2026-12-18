@@ -18,23 +18,26 @@ Gpio getErrorLedPin() {
 }
 
 #if HAL_USE_SDC
-	extern "C" {
-		bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
-    		(void)sdcp;
-    		return false;
-		}
-        bool __real_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n);
-		bool __wrap_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n) {
-    		bool res = __real_sdcWrite(sdcp, startblk, buf, n);
-    		if (res == HAL_FAILED) {
-        	efiPrintf("SD WRITE FAIL: err=0x%08lx STA=0x%08lx CLKCR=0x%08lx",
-                  (uint32_t)sdcp->errors,
-                  (uint32_t)sdcp->sdio->STA,
-                  (uint32_t)sdcp->sdio->CLKCR);
-    		}
-    		return res;
-		}
-	}
+extern "C" {
+bool __wrap_sdc_lld_is_write_protected(SDCDriver *sdcp) {
+    (void)sdcp;
+    return false;
+}
+
+int __real_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count);
+int __wrap_disk_write(uint8_t pdrv, const uint8_t *buff, uint32_t sector, unsigned int count) {
+    int res = __real_disk_write(pdrv, buff, sector, count);
+    if (res != 0) {
+        efiPrintf("DISK_WRITE FAIL: res=%d state=%d wp=%d err=0x%08lx STA=0x%08lx",
+                  res,
+                  (int)SDCD1.state,
+                  (int)blkIsWriteProtected(&SDCD1),
+                  (uint32_t)SDCD1.errors,
+                  (uint32_t)SDCD1.sdio->STA);
+    }
+    return res;
+}
+}
 #endif
 
 static void customBoardInitHardware() {
