@@ -43,7 +43,6 @@ static void printSnapshot(const char* label, const SdioPinSnapshot& s) {
               label, s.d0, s.d1, s.d2, s.d3, s.clk, s.cmd, s.sta, s.clkcr);
 }
 
-// 1. Runtime clock divider override: sets SDIO->CLKCR divider (48 MHz / (div + 2))
 static void setSdioClockDiv(uint8_t div) {
     uint32_t clkcr = SDIO->CLKCR;
     uint32_t currentDiv = (clkcr & SDIO_CLKCR_CLKDIV_Msk) >> SDIO_CLKCR_CLKDIV_Pos;
@@ -59,7 +58,6 @@ static void setSdioClockDiv(uint8_t div) {
     efiPrintf("SDIO CLKDIV set to %u -> %lu kHz", div, 48000UL / (div + 2));
 }
 
-// 2. Decode all ChibiOS SDCDriver error flags, SDIO->STA bits, and DMA2 Stream 6 counters
 static void debugSdioError(const char* stage, FRESULT fres) {
     sdcflags_t sdcErr = sdcGetAndClearErrors(&SDCD1);
     uint32_t sta = SDIO->STA;
@@ -98,12 +96,10 @@ static void debugSdioError(const char* stage, FRESULT fres) {
     if (sta & SDIO_STA_RXACT)          efiPrintf("  STA: RXACT (Data RX active)");
 }
 
-// 3. Command: 'sdclk2' - force CLKDIV = 2 (12 MHz) at runtime
 static void cmdSdClk2() {
     setSdioClockDiv(2);
 }
 
-// 4. Command: 'sdwp' - check driver write-protect state & SD card CSD WP bits
 static void cmdCheckWriteProtect() {
     bool drvWp = blkIsWriteProtected(&SDCD1);
     uint32_t csd0 = SDCD1.csd[0];
@@ -117,7 +113,6 @@ static void cmdCheckWriteProtect() {
               csd0);
 }
 
-// 5. Command: 'sdiopins' - inspect current pins, bus width, and clock speed
 static void printSdioPins() {
     SdioPinSnapshot s = captureSdioPins();
     printSnapshot("NOW", s);
@@ -168,102 +163,12 @@ static void cmdSdFormat() {
     efiPrintf("SD card formatted and mounted OK!");
 }
 
-// 8. Command: 'sdtestread' - read back sdtest.txt and verify contents
-static void cmdSdTestRead() {
-    FIL fil;
-    UINT br = 0;
-    static char readBuf[512];
-    memset(readBuf, 0, sizeof(readBuf));
-
-    setSdioClockDiv(2);
-    SdioPinSnapshot snapBefore = captureSdioPins();
-
-    FRESULT resOpen = f_open(&fil, "sdtest.txt", FA_READ);
-    if (resOpen != FR_OK) {
-        printSnapshot("BEFORE_READ_OPEN", snapBefore);
-        debugSdioError("f_open_read", resOpen);
-        return;
-    }
-
-    FRESULT resRead = f_read(&fil, readBuf, sizeof(readBuf), &br);
-    SdioPinSnapshot snapDuring = captureSdioPins();
-    f_close(&fil);
-    SdioPinSnapshot snapAfter = captureSdioPins();
-
-    printSnapshot("BEFORE_READ", snapBefore);
-    printSnapshot("DURING_READ", snapDuring);
-    printSnapshot("AFTER_READ ", snapAfter);
-
-    if (resRead != FR_OK) {
-        debugSdioError("f_read", resRead);
-        return;
-    }
-
-    efiPrintf("sdtest.txt read OK (%u bytes): first 16 chars = '%.16s'", br, readBuf);
-}
-
-// 9. Command: 'sdtestwrite' - check WP, force CLKDIV=2, write 512B with pin snapshots, verify read-back
-static void cmdSdTestWrite() {
-    FIL fil;
-    UINT bw = 0, br = 0;
-    static char writeBuf[512];
-    static char verifyBuf[512];
-
-    for (size_t i = 0; i < sizeof(writeBuf) - 2; i++) {
-        writeBuf[i] = 'A' + (i % 26);
-    }
-    writeBuf[510] = '\r';
-    writeBuf[511] = '\n';
-    memset(verifyBuf, 0, sizeof(verifyBuf));
-
-    setSdioClockDiv(2);
-    cmdCheckWriteProtect();
-
-    SdioPinSnapshot snapBefore = captureSdioPins();
-
-    FRESULT resOpen = f_open(&fil, "sdtest.txt", FA_WRITE | FA_CREATE_ALWAYS);
-    if (resOpen != FR_OK) {
-        printSnapshot("BEFORE_OPEN", snapBefore);
-        debugSdioError("f_open", resOpen);
-        return;
-    }
-
-    FRESULT resWrite = f_write(&fil, writeBuf, sizeof(writeBuf), &bw);
-    SdioPinSnapshot snapDuring = captureSdioPins();
-
-    FRESULT resClose = f_close(&fil);
-    SdioPinSnapshot snapAfter = captureSdioPins();
-
-    printSnapshot("BEFORE_WRITE", snapBefore);
-    printSnapshot("DURING_WRITE", snapDuring);
-    printSnapshot("AFTER_CLOSE ", snapAfter);
-
-    if (resWrite != FR_OK || bw != sizeof(writeBuf)) {
-        debugSdioError("f_write", resWrite);
-        return;
-    }
-    if (resClose != FR_OK) {
-        debugSdioError("f_close", resClose);
-        return;
-    }
-
-    FRESULT resVerifyOpen = f_open(&fil, "sdtest.txt", FA_READ);
-    if (resVerifyOpen != FR_OK) {
-        debugSdioError("verify_open", resVerifyOpen);
-        return;
-    }
-    FRESULT resVerifyRead = f_read(&fil, verifyBuf, sizeof(verifyBuf), &br);
-    f_close(&fil);
-
-    if (resVerifyRead != FR_OK || br != sizeof(writeBuf)) {
-        debugSdioError("verify_read", resVerifyRead);
-        return;
-    }
-
-    if (memcmp(writeBuf, verifyBuf, sizeof(writeBuf)) == 0) {
-        efiPrintf("SUCCESS: 512 bytes written and verified byte-for-byte!");
+static void cmdSdUnmount() {
+    FRESULT res = f_mount(nullptr, "", 0);
+    if (res == FR_OK) {
+        efiPrintf("SD card FatFs volume unmounted OK.");
     } else {
-        efiPrintf("VERIFY MISMATCH: Read back %u bytes, but data did not match!", br);
+        debugSdioError("f_unmount", res);
     }
 }
 
@@ -403,20 +308,19 @@ bool __wrap_sdc_lld_write(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf
 
 static void customBoardInitHardware() {
     /* Configure SkyStar microSD slot pins for SDIO (AF12) with 50 MHz slew rate */
-    palSetPadMode(GPIOC, 8,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
-    palSetPadMode(GPIOC, 9,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
-    palSetPadMode(GPIOC, 10, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
-    palSetPadMode(GPIOC, 11, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
-    palSetPadMode(GPIOC, 12, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST);
-    palSetPadMode(GPIOD, 2,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
+    palSetPadMode(GPIOC, 8,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_MID2 | PAL_STM32_PUPDR_PULLUP);
+    palSetPadMode(GPIOC, 9,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_MID2 | PAL_STM32_PUPDR_PULLUP);
+    palSetPadMode(GPIOC, 10, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_MID2 | PAL_STM32_PUPDR_PULLUP);
+    palSetPadMode(GPIOC, 11, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_MID2 | PAL_STM32_PUPDR_PULLUP);
+    palSetPadMode(GPIOC, 12, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_MID2);
+    palSetPadMode(GPIOD, 2,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_MID2 | PAL_STM32_PUPDR_PULLUP);
     palSetPadMode(GPIOD, 3,  PAL_MODE_INPUT | PAL_STM32_PUPDR_PULLUP);
-	addConsoleAction("sdclk2", cmdSdClk2);
+	addConsoleAction("sdclk", cmdSdClk2);
 	addConsoleAction("sdwp", cmdCheckWriteProtect);
     addConsoleAction("sdiopins", printSdioPins);
     addConsoleAction("sdioerr", cmdSdioErr);
     addConsoleAction("sdformat", cmdSdFormat);
-    addConsoleAction("sdtestread", cmdSdTestRead);
-    addConsoleAction("sdtestwrite", cmdSdTestWrite);
+	addConsoleAction("sdunmount", cmdSdUnmount);
 }
 
 static void customBoardConfigOverrides() {
