@@ -13,10 +13,10 @@
 #define STM32_SDC_SDIO_DMA_STREAM           STM32_DMA_STREAM_ID(2, 3)
 
 #undef STM32_SDC_WRITE_TIMEOUT_MS
-#define STM32_SDC_WRITE_TIMEOUT_MS          3000ULL
+#define STM32_SDC_WRITE_TIMEOUT_MS          10000ULL
 
 #undef STM32_SDC_READ_TIMEOUT_MS
-#define STM32_SDC_READ_TIMEOUT_MS           3000ULL
+#define STM32_SDC_READ_TIMEOUT_MS           10000ULL
 
 //#undefine STM32_SDC_SDIO_CLOCK_DELAY
 #define STM32_SDC_SDIO_CLOCK_DELAY          10
@@ -27,8 +27,14 @@
 #undef STM32_SDC_SDIO_IRQ_PRIORITY
 #define STM32_SDC_SDIO_IRQ_PRIORITY         9
 
+#undef STM32_ADC_ADC1_DMA_PRIORITY
+#define STM32_ADC_ADC1_DMA_PRIORITY         1 
+
 #undef STM32_SDC_SDIO_4BIT
-#define STM32_SDC_SDIO_4BIT                 TRUE
+#define STM32_SDC_SDIO_4BIT                 FALSE
+
+#undef STM32_SDIO_DIV_HS
+#define STM32_SDIO_DIV_HS                   2
 
 #define STM32_SDC_SDIO_DMA_ERROR_HOOK(sdcp) osalSysHalt("DMA failure")
   
