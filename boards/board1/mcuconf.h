@@ -45,9 +45,6 @@
 #undef STM32_SDC_SDIO_4BIT
 #define STM32_SDC_SDIO_4BIT                 FALSE
 
-#undef STM32_SDIO_DIV_HS
-#define STM32_SDIO_DIV_HS                   2
-
 #define STM32_SDC_SDIO_DMA_ERROR_HOOK(sdcp) osalSysHalt("DMA failure")
   
 //#undef STM32_UART_USE_USART6
