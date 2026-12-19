@@ -48,7 +48,11 @@ static void debugSdioError(const char* stage, FRESULT fres) {
     sdcflags_t sdcErr = sdcGetAndClearErrors(&SDCD1);
     uint32_t sta = SDIO->STA;
     uint32_t clkcr = SDIO->CLKCR;
-
+    uint32_t dcount = SDIO->DCOUNT;
+    uint32_t dmaHisr = (DMA2->HISR >> 16) & 0x3FU;
+    uint32_t dmaNdtr = DMA2_Stream6->NDTR;
+    efiPrintf("  HW Counters: DCOUNT=%lu bytes left | DMA2_S6_NDTR=%lu words left | DMA2_S6_HISR=0x%02lx",
+              dcount, dmaNdtr, dmaHisr);
     efiPrintf("SDIO DEBUG [%s]: f_res=%d | sdcState=%d | sdcErr=0x%04x | STA=0x%08lx | CLKCR=0x%08lx",
               stage, (int)fres, (int)SDCD1.state, (unsigned int)sdcErr, sta, clkcr);
 
