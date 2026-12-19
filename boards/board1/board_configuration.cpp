@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "board_overrides.h"
+#include "ff.h"
 
 Gpio getCommsLedPin() {
 	return Gpio::Unassigned;
@@ -16,6 +17,227 @@ Gpio getWarningLedPin() {
 
 Gpio getErrorLedPin() {
 	return Gpio::Unassigned;
+}
+
+struct SdioPinSnapshot {
+    int d0, d1, d2, d3, clk, cmd;
+    uint32_t sta;
+    uint32_t clkcr;
+};
+
+static SdioPinSnapshot captureSdioPins() {
+    SdioPinSnapshot s;
+    s.d0    = palReadPad(GPIOC, 8);
+    s.d1    = palReadPad(GPIOC, 9);
+    s.d2    = palReadPad(GPIOC, 10);
+    s.d3    = palReadPad(GPIOC, 11);
+    s.clk   = palReadPad(GPIOC, 12);
+    s.cmd   = palReadPad(GPIOD, 2);
+    s.sta   = SDIO->STA;
+    s.clkcr = SDIO->CLKCR;
+    return s;
+}
+
+static void printSnapshot(const char* label, const SdioPinSnapshot& s) {
+    efiPrintf("[%s] D0=%d D1=%d D2=%d D3=%d CLK=%d CMD=%d | STA=0x%08lx CLKCR=0x%08lx",
+              label, s.d0, s.d1, s.d2, s.d3, s.clk, s.cmd, s.sta, s.clkcr);
+}
+
+// 1. Decode all ChibiOS SDCDriver error flags and STM32 SDIO->STA bits
+static void debugSdioError(const char* stage, FRESULT fres) {
+    sdcflags_t sdcErr = sdcGetAndClearErrors(&SDCD1);
+    uint32_t sta = SDIO->STA;
+    uint32_t clkcr = SDIO->CLKCR;
+
+    efiPrintf("SDIO DEBUG [%s]: f_res=%d | sdcState=%d | sdcErr=0x%04x | STA=0x%08lx | CLKCR=0x%08lx",
+              stage, (int)fres, (int)SDCD1.state, (unsigned int)sdcErr, sta, clkcr);
+
+    if (fres == FR_WRITE_PROTECTED)    efiPrintf("  f_res: FR_WRITE_PROTECTED (Card or socket is write-protected!)");
+    if (sdcErr == SDC_NO_ERROR)        efiPrintf("  sdcErr: NONE");
+    if (sdcErr & SDC_CMD_CRC_ERROR)    efiPrintf("  sdcErr: SDC_CMD_CRC_ERROR (0x01)");
+    if (sdcErr & SDC_DATA_CRC_ERROR)   efiPrintf("  sdcErr: SDC_DATA_CRC_ERROR (0x02)");
+    if (sdcErr & SDC_CMD_TIMEOUT)      efiPrintf("  sdcErr: SDC_CMD_TIMEOUT (0x04)");
+    if (sdcErr & SDC_DATA_TIMEOUT)     efiPrintf("  sdcErr: SDC_DATA_TIMEOUT (0x08)");
+    if (sdcErr & SDC_TX_UNDERRUN)      efiPrintf("  sdcErr: SDC_TX_UNDERRUN (0x10)");
+    if (sdcErr & SDC_RX_OVERRUN)       efiPrintf("  sdcErr: SDC_RX_OVERRUN (0x20)");
+    if (sdcErr & SDC_STARTBIT_ERROR)   efiPrintf("  sdcErr: SDC_STARTBIT_ERROR (0x40)");
+    if (sdcErr & SDC_OVERFLOW_ERROR)   efiPrintf("  sdcErr: SDC_OVERFLOW_ERROR (0x80)");
+    if (sdcErr & SDC_UNHANDLED_ERROR)  efiPrintf("  sdcErr: SDC_UNHANDLED_ERROR (0x100)");
+
+    if (sta & SDIO_STA_CCRCFAIL)       efiPrintf("  STA: CCRCFAIL (Cmd CRC fail)");
+    if (sta & SDIO_STA_DCRCFAIL)       efiPrintf("  STA: DCRCFAIL (Data CRC fail)");
+    if (sta & SDIO_STA_CTIMEOUT)       efiPrintf("  STA: CTIMEOUT (Cmd timeout)");
+    if (sta & SDIO_STA_DTIMEOUT)       efiPrintf("  STA: DTIMEOUT (Data timeout)");
+    if (sta & SDIO_STA_TXUNDERR)       efiPrintf("  STA: TXUNDERR (TX FIFO underrun)");
+    if (sta & SDIO_STA_RXOVERR)        efiPrintf("  STA: RXOVERR (RX FIFO overrun)");
+    if (sta & SDIO_STA_STBITERR)       efiPrintf("  STA: STBITERR (Start bit error)");
+    if (sta & SDIO_STA_CMDACT)         efiPrintf("  STA: CMDACT (Cmd transfer active)");
+    if (sta & SDIO_STA_TXACT)          efiPrintf("  STA: TXACT (Data TX active)");
+    if (sta & SDIO_STA_RXACT)          efiPrintf("  STA: RXACT (Data RX active)");
+}
+
+// 2. Command: 'sdwp' - check driver write-protect state & SD card CSD WP bits
+static void cmdCheckWriteProtect() {
+    bool drvWp = blkIsWriteProtected(&SDCD1);
+    // In ChibiOS SDCD1.csd[0], bit 13 = PERM_WRITE_PROTECT, bit 12 = TMP_WRITE_PROTECT
+    uint32_t csd0 = SDCD1.csd[0];
+    bool permWp = (csd0 & (1U << 13)) != 0;
+    bool tmpWp  = (csd0 & (1U << 12)) != 0;
+
+    efiPrintf("Write Protect Check: DriverWP=%s | Card_PERM_WP=%s | Card_TMP_WP=%s (CSD[0]=0x%08lx)",
+              drvWp ? "LOCKED (TRUE)" : "OFF (FALSE)",
+              permWp ? "LOCKED" : "OFF",
+              tmpWp ? "LOCKED" : "OFF",
+              csd0);
+}
+
+// 3. Command: 'sdiopins' - inspect current pins, bus width, and clock speed
+static void printSdioPins() {
+    SdioPinSnapshot s = captureSdioPins();
+    printSnapshot("NOW", s);
+
+    uint32_t clkdiv = (s.clkcr & SDIO_CLKCR_CLKDIV_Msk) >> SDIO_CLKCR_CLKDIV_Pos;
+    bool clkEnabled = (s.clkcr & SDIO_CLKCR_CLKEN) != 0;
+    bool bypass     = (s.clkcr & SDIO_CLKCR_BYPASS) != 0;
+    bool hwFlowCtrl = (s.clkcr & SDIO_CLKCR_HWFC_EN) != 0;
+    uint32_t freqKhz = bypass ? 48000 : (48000 / (clkdiv + 2));
+
+    uint32_t widbus = (s.clkcr & SDIO_CLKCR_WIDBUS_Msk) >> SDIO_CLKCR_WIDBUS_Pos;
+    const char* busMode = (widbus == 0) ? "1-bit" : (widbus == 1) ? "4-bit" : (widbus == 2) ? "8-bit" : "Reserved";
+
+    efiPrintf("SDIO Config: Bus=%s | Clock=%lu kHz (CLKDIV=%lu, CLKEN=%d, BYPASS=%d, HWFC=%d)",
+              busMode, freqKhz, clkdiv, clkEnabled ? 1 : 0, bypass ? 1 : 0, hwFlowCtrl ? 1 : 0);
+    efiPrintf("GPIO Regs: GPIOC MODER=0x%08lx PUPDR=0x%08lx | GPIOD MODER=0x%08lx PUPDR=0x%08lx",
+              GPIOC->MODER, GPIOC->PUPDR, GPIOD->MODER, GPIOD->PUPDR);
+}
+
+// 4. Command: 'sdioerr' - check latched errors anytime from console
+static void cmdSdioErr() {
+    debugSdioError("console_check", FR_OK);
+}
+
+// 5. Command: 'sdformat' - format SD card as FAT32 and remount
+static void cmdSdFormat() {
+    static BYTE workBuf[FF_MAX_SS];
+    static FATFS fs;
+
+    cmdCheckWriteProtect();
+    efiPrintf("Formatting SD card (FAT32)...");
+    f_mount(nullptr, "", 0);
+
+    MKFS_PARM opt = { FM_FAT32, 0, 0, 0, 0 };
+    FRESULT res = f_mkfs("", &opt, workBuf, sizeof(workBuf));
+    if (res != FR_OK) {
+        debugSdioError("f_mkfs", res);
+        return;
+    }
+
+    res = f_mount(&fs, "", 1);
+    if (res != FR_OK) {
+        debugSdioError("f_mount", res);
+        return;
+    }
+
+    efiPrintf("SD card formatted and mounted OK!");
+}
+
+// 6. Command: 'sdtestread' - read back sdtest.txt and verify contents
+static void cmdSdTestRead() {
+    FIL fil;
+    UINT br = 0;
+    static char readBuf[512];
+    memset(readBuf, 0, sizeof(readBuf));
+
+    SdioPinSnapshot snapBefore = captureSdioPins();
+
+    FRESULT resOpen = f_open(&fil, "sdtest.txt", FA_READ);
+    if (resOpen != FR_OK) {
+        printSnapshot("BEFORE_READ_OPEN", snapBefore);
+        debugSdioError("f_open_read", resOpen);
+        return;
+    }
+
+    FRESULT resRead = f_read(&fil, readBuf, sizeof(readBuf), &br);
+    SdioPinSnapshot snapDuring = captureSdioPins();
+    f_close(&fil);
+    SdioPinSnapshot snapAfter = captureSdioPins();
+
+    printSnapshot("BEFORE_READ", snapBefore);
+    printSnapshot("DURING_READ", snapDuring);
+    printSnapshot("AFTER_READ ", snapAfter);
+
+    if (resRead != FR_OK) {
+        debugSdioError("f_read", resRead);
+        return;
+    }
+
+    efiPrintf("sdtest.txt read OK (%u bytes): first 16 chars = '%.16s'", br, readBuf);
+}
+
+// 7. Command: 'sdtestwrite' - check WP, write 512B with pin snapshots, then read-back verify
+static void cmdSdTestWrite() {
+    FIL fil;
+    UINT bw = 0, br = 0;
+    static char writeBuf[512];
+    static char verifyBuf[512];
+
+    for (size_t i = 0; i < sizeof(writeBuf) - 2; i++) {
+        writeBuf[i] = 'A' + (i % 26);
+    }
+    writeBuf[510] = '\r';
+    writeBuf[511] = '\n';
+    memset(verifyBuf, 0, sizeof(verifyBuf));
+
+    // Check write protection first
+    cmdCheckWriteProtect();
+
+    SdioPinSnapshot snapBefore = captureSdioPins();
+
+    FRESULT resOpen = f_open(&fil, "sdtest.txt", FA_WRITE | FA_CREATE_ALWAYS);
+    if (resOpen != FR_OK) {
+        printSnapshot("BEFORE_OPEN", snapBefore);
+        debugSdioError("f_open", resOpen);
+        return;
+    }
+
+    FRESULT resWrite = f_write(&fil, writeBuf, sizeof(writeBuf), &bw);
+    SdioPinSnapshot snapDuring = captureSdioPins();
+
+    FRESULT resClose = f_close(&fil);
+    SdioPinSnapshot snapAfter = captureSdioPins();
+
+    printSnapshot("BEFORE_WRITE", snapBefore);
+    printSnapshot("DURING_WRITE", snapDuring);
+    printSnapshot("AFTER_CLOSE ", snapAfter);
+
+    if (resWrite != FR_OK || bw != sizeof(writeBuf)) {
+        debugSdioError("f_write", resWrite);
+        return;
+    }
+    if (resClose != FR_OK) {
+        debugSdioError("f_close", resClose);
+        return;
+    }
+
+    // Read back immediately to verify the data actually landed on flash
+    FRESULT resVerifyOpen = f_open(&fil, "sdtest.txt", FA_READ);
+    if (resVerifyOpen != FR_OK) {
+        debugSdioError("verify_open", resVerifyOpen);
+        return;
+    }
+    FRESULT resVerifyRead = f_read(&fil, verifyBuf, sizeof(verifyBuf), &br);
+    f_close(&fil);
+
+    if (resVerifyRead != FR_OK || br != sizeof(writeBuf)) {
+        debugSdioError("verify_read", resVerifyRead);
+        return;
+    }
+
+    if (memcmp(writeBuf, verifyBuf, sizeof(writeBuf)) == 0) {
+        efiPrintf("SUCCESS: 512 bytes written and verified byte-for-byte!");
+    } else {
+        efiPrintf("VERIFY MISMATCH: Read back %u bytes, but data did not match!", br);
+    }
 }
 
 /*
@@ -161,6 +383,12 @@ static void customBoardInitHardware() {
     palSetPadMode(GPIOC, 12, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST);
     palSetPadMode(GPIOD, 2,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
     palSetPadMode(GPIOD, 3,  PAL_MODE_INPUT | PAL_STM32_PUPDR_PULLUP);
+	addConsoleAction("sdwp", cmdCheckWriteProtect);
+    addConsoleAction("sdiopins", printSdioPins);
+    addConsoleAction("sdioerr", cmdSdioErr);
+    addConsoleAction("sdformat", cmdSdFormat);
+    addConsoleAction("sdtestread", cmdSdTestRead);
+    addConsoleAction("sdtestwrite", cmdSdTestWrite);
 }
 
 static void customBoardConfigOverrides() {
