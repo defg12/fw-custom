@@ -25,6 +25,27 @@ struct SdioPinSnapshot {
     uint32_t clkcr;
 };
 
+static virtual_timer_t sdioBootClampVt;
+
+static void sdioBootClampCb(virtual_timer_t *vtp, void *p) {
+    (void)vtp;
+    (void)p;
+    uint32_t clkcr = SDIO->CLKCR;
+    uint32_t currentDiv = (clkcr & SDIO_CLKCR_CLKDIV_Msk) >> SDIO_CLKCR_CLKDIV_Pos;
+    bool bypass = (clkcr & SDIO_CLKCR_BYPASS) != 0;
+
+    if (currentDiv < 100 && (bypass || currentDiv < 2)) {
+        clkcr &= ~(SDIO_CLKCR_CLKDIV_Msk | SDIO_CLKCR_BYPASS);
+        clkcr |= (2U << SDIO_CLKCR_CLKDIV_Pos) | SDIO_CLKCR_CLKEN;
+        SDIO->CLKCR = clkcr;
+        return; // Self-stops: zero ongoing timer overhead
+    }
+
+    chSysLockFromISR();
+    chVTSetI(&sdioBootClampVt, TIME_MS2I(5), sdioBootClampCb, nullptr);
+    chSysUnlockFromISR();
+}
+
 static SdioPinSnapshot captureSdioPins() {
     SdioPinSnapshot s;
     s.d0    = palReadPad(GPIOC, 8);
@@ -308,12 +329,12 @@ bool __wrap_sdc_lld_write(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf
 
 static void customBoardInitHardware() {
     /* Configure SkyStar microSD slot pins for SDIO (AF12) with 50 MHz slew rate */
-    palSetPadMode(GPIOC, 8,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_MID2 | PAL_STM32_PUPDR_PULLUP);
-    palSetPadMode(GPIOC, 9,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_MID2 | PAL_STM32_PUPDR_PULLUP);
-    palSetPadMode(GPIOC, 10, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_MID2 | PAL_STM32_PUPDR_PULLUP);
-    palSetPadMode(GPIOC, 11, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_MID2 | PAL_STM32_PUPDR_PULLUP);
-    palSetPadMode(GPIOC, 12, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_MID2);
-    palSetPadMode(GPIOD, 2,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_MID2 | PAL_STM32_PUPDR_PULLUP);
+    palSetPadMode(GPIOC, 8,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
+    palSetPadMode(GPIOC, 9,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
+    palSetPadMode(GPIOC, 10, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
+    palSetPadMode(GPIOC, 11, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
+    palSetPadMode(GPIOC, 12, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST);
+    palSetPadMode(GPIOD, 2,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_PULLUP);
     palSetPadMode(GPIOD, 3,  PAL_MODE_INPUT | PAL_STM32_PUPDR_PULLUP);
 	addConsoleAction("sdclk", cmdSdClk2);
 	addConsoleAction("sdwp", cmdCheckWriteProtect);
@@ -321,6 +342,9 @@ static void customBoardInitHardware() {
     addConsoleAction("sdioerr", cmdSdioErr);
     addConsoleAction("sdformat", cmdSdFormat);
 	addConsoleAction("sdunmount", cmdSdUnmount);
+
+	chVTObjectInit(&sdioBootClampVt);
+    chVTSet(&sdioBootClampVt, TIME_MS2I(5), sdioBootClampCb, nullptr);
 }
 
 static void customBoardConfigOverrides() {
