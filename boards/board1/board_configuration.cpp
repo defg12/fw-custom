@@ -76,15 +76,15 @@ static void debugSdioError(const char* stage, FRESULT fres) {
 
     if (fres == FR_WRITE_PROTECTED)    efiPrintf("  f_res: FR_WRITE_PROTECTED (Card or socket is write-protected!)");
     if (sdcErr == SDC_NO_ERROR)        efiPrintf("  sdcErr: NONE");
-    if (sdcErr & SDC_CMD_CRC_ERROR)    efiPrintf("  sdcErr: SDC_CMD_CRC_ERROR (0x01)");
-    if (sdcErr & SDC_DATA_CRC_ERROR)   efiPrintf("  sdcErr: SDC_DATA_CRC_ERROR (0x02)");
-    if (sdcErr & SDC_CMD_TIMEOUT)      efiPrintf("  sdcErr: SDC_CMD_TIMEOUT (0x04)");
-    if (sdcErr & SDC_DATA_TIMEOUT)     efiPrintf("  sdcErr: SDC_DATA_TIMEOUT (0x08)");
-    if (sdcErr & SDC_TX_UNDERRUN)      efiPrintf("  sdcErr: SDC_TX_UNDERRUN (0x10)");
-    if (sdcErr & SDC_RX_OVERRUN)       efiPrintf("  sdcErr: SDC_RX_OVERRUN (0x20)");
-    if (sdcErr & SDC_STARTBIT_ERROR)   efiPrintf("  sdcErr: SDC_STARTBIT_ERROR (0x40)");
-    if (sdcErr & SDC_OVERFLOW_ERROR)   efiPrintf("  sdcErr: SDC_OVERFLOW_ERROR (0x80)");
-    if (sdcErr & SDC_UNHANDLED_ERROR)  efiPrintf("  sdcErr: SDC_UNHANDLED_ERROR (0x100)");
+    if (sdcErr & 0x01)    efiPrintf("  sdcErr: SDC_CMD_CRC_ERROR (0x01)");
+    if (sdcErr & 0x02)   efiPrintf("  sdcErr: SDC_DATA_CRC_ERROR (0x02)");
+    if (sdcErr & 0x04)      efiPrintf("  sdcErr: SDC_CMD_TIMEOUT (0x04)");
+    if (sdcErr & 0x08)     efiPrintf("  sdcErr: SDC_DATA_TIMEOUT (0x08)");
+    if (sdcErr & 0x10)      efiPrintf("  sdcErr: SDC_TX_UNDERRUN (0x10)");
+    if (sdcErr & 0x20)       efiPrintf("  sdcErr: SDC_RX_OVERRUN (0x20)");
+    if (sdcErr & 0x40)   efiPrintf("  sdcErr: SDC_STARTBIT_ERROR (0x40)");
+    if (sdcErr & 0x80)   efiPrintf("  sdcErr: SDC_OVERFLOW_ERROR (0x80)");
+    if (sdcErr & 0x100)  efiPrintf("  sdcErr: SDC_UNHANDLED_ERROR (0x100)");
 
     if (sta & SDIO_STA_CCRCFAIL)       efiPrintf("  STA: CCRCFAIL (Cmd CRC fail)");
     if (sta & SDIO_STA_DCRCFAIL)       efiPrintf("  STA: DCRCFAIL (Data CRC fail)");
