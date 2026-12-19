@@ -32,13 +32,15 @@ static void sdioBootClampCb(virtual_timer_t *vtp, void *p) {
     (void)p;
     uint32_t clkcr = SDIO->CLKCR;
     uint32_t currentDiv = (clkcr & SDIO_CLKCR_CLKDIV_Msk) >> SDIO_CLKCR_CLKDIV_Pos;
-    bool bypass = (clkcr & SDIO_CLKCR_BYPASS) != 0;
+    bool clkEnabled = (clkcr & SDIO_CLKCR_CLKEN) != 0;
+    bool bypass     = (clkcr & SDIO_CLKCR_BYPASS) != 0;
 
-    if (currentDiv < 100 && (bypass || currentDiv < 2)) {
+    // Wait until CLKEN=1 and ChibiOS exits 400 kHz init mode, clamp to 12 MHz, and self-stop
+    if (clkEnabled && currentDiv < 100 && (bypass || currentDiv < 2)) {
         clkcr &= ~(SDIO_CLKCR_CLKDIV_Msk | SDIO_CLKCR_BYPASS);
         clkcr |= (2U << SDIO_CLKCR_CLKDIV_Pos) | SDIO_CLKCR_CLKEN;
         SDIO->CLKCR = clkcr;
-        return; // Self-stops: zero ongoing timer overhead
+        return;
     }
 
     chSysLockFromISR();
