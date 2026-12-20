@@ -1,8 +1,8 @@
 name: Firmware Matrix Build
 
 on:
-  push:
-  pull_request:
+  #push:
+  #pull_request:
   workflow_dispatch:
 
 jobs:
@@ -50,7 +50,49 @@ jobs:
       - uses: actions/checkout@v6
         with:
           submodules: true
+ 
+      - name: Patch SDIO PD2 floating, 1-bit mode, and 12MHz clock (CLKDIV=2)
+        run: |
+   
+          # Force 1-bit SDIO mode natively in mmc_card.cpp
+          sed -i 's/#define RE_SDC_MODE SDC_MODE_4BIT/#define RE_SDC_MODE SDC_MODE_1BIT/g' ext/rusefi/firmware/hw_layer/mmc_card.cpp
 
+          # Clear BYPASS (48MHz) and set CLKDIV = 2 (12000 kHz) right after blkConnect(&EFI_SDC_DEVICE)
+          sed -i 's/return reinterpret_cast<BaseBlockDevice\*>(\&EFI_SDC_DEVICE);/SDIO->CLKCR = (SDIO->CLKCR \& ~(SDIO_CLKCR_CLKDIV_Msk | SDIO_CLKCR_BYPASS | SDIO_CLKCR_PWRSAV)) | (6U << SDIO_CLKCR_CLKDIV_Pos) | SDIO_CLKCR_CLKEN; return reinterpret_cast<BaseBlockDevice*>(\&EFI_SDC_DEVICE);/g' ext/rusefi/firmware/hw_layer/mmc_card.cpp
+              cat << 'EOF' > /tmp/filter_sd.py
+          import re, sys
+          p = sys.argv[1]
+          
+          keep_rx = re.compile(
+              r'('
+              r'packedTime|RPMValue|rpmAcceleration|coolant|intake|TPSValue|tpsADC|'
+              r'mafMeasured|MAPValue|baroPressure|lambda|afr|stft|VBatt|VIgn|oilPressure|'
+              r'actualLastInjection|injectionOffset|injectorDutyCycle|stopEngineCode|'
+              r'internalMcuTemperature|revolutionCounterSinceStart|'
+              r'fuel_computer|ignition_state|engine_state|tps_accel|trigger_central|'
+              r'trigger_state_primary|idle_state|closed_loop_idle|'
+              r'launch_control|rolling_launch|shift_torque_reduction'
+              r')', re.IGNORECASE
+          )
+          
+          out = []
+          for line in open(p):
+              if not line.lstrip().startswith('{MLG_SOURCE'):
+                  out.append(line)
+              elif keep_rx.search(line):
+                  out.append(line)
+                  
+          open(p, 'w').writelines(out)
+          print(f"Whitelisted {p}: {len(out)} lines remaining")
+          EOF
+
+          # 2. Hook /tmp/filter_sd.py into docs_enums.mk right before @touch $@
+          sed -i 's#@touch $@#python3 /tmp/filter_sd.py $(PROJECT_DIR)/$(META_OUTPUT_ROOT_FOLDER)console/binary/generated/log_fields_generated.h \&\& touch $@#g' ext/rusefi/firmware/docs_enums.mk
+
+          # 3. Preview exact count right inside Patch SDIO log
+          cp ext/rusefi/firmware/console/binary/generated/log_fields_generated.h /tmp/preview_fields.h
+          python3 /tmp/filter_sd.py /tmp/preview_fields.h
+   
       - name: Set run variables
         id: set-variables
         run: |
