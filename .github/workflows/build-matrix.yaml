@@ -59,7 +59,9 @@ jobs:
 
           # Clear BYPASS (48MHz) and set CLKDIV = 2 (12000 kHz) right after blkConnect(&EFI_SDC_DEVICE)
           sed -i 's/return reinterpret_cast<BaseBlockDevice\*>(\&EFI_SDC_DEVICE);/SDIO->CLKCR = (SDIO->CLKCR \& ~(SDIO_CLKCR_CLKDIV_Msk | SDIO_CLKCR_BYPASS | SDIO_CLKCR_PWRSAV)) | (6U << SDIO_CLKCR_CLKDIV_Pos) | SDIO_CLKCR_CLKEN; return reinterpret_cast<BaseBlockDevice*>(\&EFI_SDC_DEVICE);/g' ext/rusefi/firmware/hw_layer/mmc_card.cpp
-              cat << 'EOF' > /tmp/filter_sd.py
+
+          # 1. Create a strict whitelist Python script (keeps core tuning, all Lambda/AFR, + Launch Control)
+          cat << 'EOF' > /tmp/filter_sd.py
           import re, sys
           p = sys.argv[1]
           
