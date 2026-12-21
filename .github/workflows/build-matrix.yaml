@@ -83,7 +83,6 @@ jobs:
               text = path.read_text(encoding="utf-8", errors="ignore")
               if any(k in text for k in keywords):
                   print(f"Patching early return in: {path}")
-                  # Insert 'return;' right after opening brace of void methods (ignoring abstract/interface signatures)
                   patched = re.sub(
                       r'(\b(?:public|private|protected)\s+(?:static\s+)?void\s+\w+\s*\([^;{]*\)\s*\{)',
                       r'\1 if (true) return;',
@@ -97,7 +96,7 @@ jobs:
           find ext/rusefi/firmware/bin -type f -exec sed -i '/rusefi_console\.jar/s/^\s*\(curl\|wget\)/# \1/g' {} +
 
           # Ensure bundle.mk packages our freshly compiled JAR right before zipping
-          sed -i 's|zip -r|cp -f ../console/rusefi_console.jar console/rusefi_console.jar 2>/dev/null || true; zip -r|g' ext/rusefi/firmware/bundle.mk
+          sed -i 's#zip -r#cp -f ../console/rusefi_console.jar console/rusefi_console.jar 2>/dev/null || true\; zip -r#g' ext/rusefi/firmware/bundle.mk
 
       - name: Build patched rusefi_console.jar
         run: |
