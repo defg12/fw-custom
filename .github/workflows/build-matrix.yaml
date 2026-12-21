@@ -103,7 +103,7 @@ jobs:
           cd ext/rusefi
           chmod +x gradlew
           ./gradlew :ui:shadowJar
-          JAR_PATH=$(find . -maxdepth 4 -name "rusefi_console*.jar" -size +5M | head -n 1)
+          JAR_PATH=$(find . -maxdepth 4 -path "*/build/*" -name "rusefi_console*.jar" -size +5M | head -n 1)
           echo "Found built JAR: $JAR_PATH"
           test -n "$JAR_PATH"
           mkdir -p console
