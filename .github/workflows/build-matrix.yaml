@@ -100,15 +100,15 @@ jobs:
 
       - name: Build patched rusefi_console.jar
         run: |
-          cd ext/rusefi/java_console
+          cd ext/rusefi
           chmod +x gradlew
-          ./gradlew :ui:shadowJar
-          JAR_PATH=$(find . -path "*/ui/build/libs/*.jar" ! -name "*-plain.jar" | head -n 1)
+          ./gradlew -p java_console :ui:shadowJar
+          JAR_PATH=$(find java_console/ui/build/libs -name "*.jar" ! -name "*-plain.jar" | head -n 1)
           echo "Found built JAR: $JAR_PATH"
           test -n "$JAR_PATH"
-          mkdir -p ../console
-          cp -f "$JAR_PATH" ../console/rusefi_console.jar
-          ls -lh ../console/rusefi_console.jar
+          mkdir -p console
+          cp -f "$JAR_PATH" console/rusefi_console.jar
+          ls -lh console/rusefi_console.jar
 
       - name: Set run variables
         id: set-variables
