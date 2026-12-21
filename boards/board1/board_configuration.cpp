@@ -128,7 +128,7 @@ static void customBoardInitHardware() {
     addConsoleAction("sdiopins", printSdioPins);
     addConsoleAction("sdioerr", cmdSdioErr);
     addConsoleAction("sdunmount", cmdSdUnmount);
-    chThdSleepMilliseconds(250);
+    //chThdSleepMilliseconds(250);
 }
 
 static void customBoardConfigOverrides() {
