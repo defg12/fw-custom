@@ -103,12 +103,11 @@ jobs:
           cd ext/rusefi
           chmod +x gradlew
           ./gradlew :ui:shadowJar
-          ls -lh java_console/ui/build/libs/
-          JAR_PATH=$(find java_console/ui/build/libs -name "*.jar" ! -name "*-plain.jar" ! -name "*-sources.jar" | head -n 1)
+          JAR_PATH=$(find . -name "*.jar" ! -name "*wrapper*" ! -name "*enum_to_string*" ! -name "*config_definition*" ! -name "*-plain.jar" -printf "%s %p\n" | sort -rn | head -n 1 | awk '{print $2}')
           echo "Found built JAR: $JAR_PATH"
           test -n "$JAR_PATH"
           mkdir -p console
-          cp -f "$JAR_PATH" console/rusefi_console.jar
+          [ "$JAR_PATH" -ef console/rusefi_console.jar ] || cp -f "$JAR_PATH" console/rusefi_console.jar
           ls -lh console/rusefi_console.jar
 
       - name: Set run variables
