@@ -159,7 +159,7 @@ extern "C" {
         }
         return HAL_SUCCESS;
     }
-
+/*
     static bool ensureSdcActive(SDCDriver *sdcp) {
         if (sdcp == nullptr || sdcp->sdio == nullptr) return false;
         if (sdcp->state == BLK_ACTIVE) return true;
@@ -195,7 +195,8 @@ extern "C" {
             return HAL_FAILED;
         }
         return __real_sdcWrite(sdcp, startblk, buf, n);
-    }
+    } */ 
+    
 }
 #endif
 
