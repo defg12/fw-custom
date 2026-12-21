@@ -103,7 +103,8 @@ jobs:
           cd ext/rusefi
           chmod +x gradlew
           ./gradlew :ui:shadowJar
-          JAR_PATH=$(find . -path "*/build/libs/*.jar" -size +5M | head -n 1)
+          find . .. -path "*/build/libs/*.jar" -ls
+          JAR_PATH=$(find . .. -path "*/build/libs/*.jar" ! -name "*-plain.jar" ! -name "*-sources.jar" | head -n 1)
           echo "Found built JAR: $JAR_PATH"
           test -n "$JAR_PATH"
           mkdir -p console
