@@ -53,7 +53,6 @@ jobs:
  
       - name: Patch SDIO PD2 floating, 1-bit mode, and 12MHz clock (CLKDIV=2)
         run: |
-   
           # Force 1-bit SDIO mode natively in mmc_card.cpp
           sed -i 's/#define RE_SDC_MODE SDC_MODE_4BIT/#define RE_SDC_MODE SDC_MODE_1BIT/g' ext/rusefi/firmware/hw_layer/mmc_card.cpp
 
@@ -64,11 +63,24 @@ jobs:
           sed -i 's|../simulator/build/rusefi_simulator.linux||g' ext/rusefi/firmware/bundle.mk
           sed -i '/rusefi_simulator/d' ext/rusefi/firmware/bundle.mk
 
-          # Disable autoupdate_bundle in generated release.txt
-          sed -i 's/autoupdate_bundle=true/autoupdate_bundle=false/g' ext/rusefi/misc/actions/*.sh ext/rusefi/java_console/build.gradle 2>/dev/null || true
+          # Disable autoupdate_bundle in generated release.txt across all bundle scripts
+          find ext/rusefi/firmware/bin ext/rusefi/misc/actions -type f -exec sed -i 's/autoupdate_bundle=true/autoupdate_bundle=false/g' {} + 2>/dev/null || true
 
           # Point hardcoded rusefi.com update checks in java_console to a non-routable local address
           find ext/rusefi/java_console -name "*.java" -exec sed -i 's|https://rusefi.com|http://127.0.0.1:0|g' {} +
+
+          # Prevent bundle.mk and firmware/bin scripts from overwriting rusefi_console.jar with upstream download
+          sed -i '/rusefi_console\.jar/s/^\s*\(curl\|wget\)/# \1/g' ext/rusefi/firmware/bundle.mk
+          find ext/rusefi/firmware/bin -type f -exec sed -i '/rusefi_console\.jar/s/^\s*\(curl\|wget\)/# \1/g' {} +
+
+      - name: Build patched rusefi_console.jar
+        run: |
+          cd ext/rusefi/java_console
+          chmod +x gradlew
+          ./gradlew :ui:shadowJar
+          cd ../../..
+          mkdir -p ext/rusefi/console
+          cp ext/rusefi/java_console/ui/build/libs/rusefi_console.jar ext/rusefi/console/rusefi_console.jar
 
       - name: Set run variables
         id: set-variables
