@@ -1,7 +1,7 @@
 ifneq ($(PROJECT_CPU),simulator)
 BOARDCPPSRC += \
     $(BOARD_DIR)/board_configuration.cpp
-USE_OPT += -Wl,--wrap=sdc_lld_write -Wl,--wrap=sdc_lld_read -Wl,--wrap=sdcRead -Wl,--wrap=sdcWrite
+#USE_OPT += -Wl,--wrap=sdc_lld_write -Wl,--wrap=sdc_lld_read -Wl,--wrap=sdcRead -Wl,--wrap=sdcWrite
 BOARDINC += $(BOARD_DIR)
 DDEFS += -DLED_CRITICAL_ERROR_BRAIN_PIN=Gpio::Unassigned
 DDEFS += -DEFI_STORAGE_MFS=FALSE
