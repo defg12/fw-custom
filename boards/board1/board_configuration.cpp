@@ -2,6 +2,7 @@
 #include "board_overrides.h"
 #include "ff.h"
 #include "hal.h"
+#include "sdio_overrides.inc"
 
 Gpio getCommsLedPin() { return Gpio::Unassigned; }
 Gpio getRunningLedPin() { return Gpio::Unassigned; }
