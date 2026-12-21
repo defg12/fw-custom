@@ -579,22 +579,19 @@ static void customBoardDefaultConfiguration() {
         engineConfiguration->etbIo[i].controlPin = Gpio::Unassigned;
         engineConfiguration->etbIo[i].disablePin = Gpio::Unassigned;
     }
-
-    for (size_t i = 0; i < efi::size(engineConfiguration->pca9685_address); i++) {
-        engineConfiguration->pca9685_address[i] = 0;
-    }
     
-    //engineConfiguration->canRxPin = Gpio::D0;
-    //engineConfiguration->canTxPin = Gpio::D1;
-    engineConfiguration->canRxPin = Gpio::Unassigned;
-    engineConfiguration->canTxPin = Gpio::Unassigned;
+    engineConfiguration->canRxPin = Gpio::D0;
+    engineConfiguration->canTxPin = Gpio::D1;
+    //engineConfiguration->canRxPin = Gpio::Unassigned;
+    //engineConfiguration->canTxPin = Gpio::Unassigned;
     engineConfiguration->can2RxPin = Gpio::Unassigned;
     engineConfiguration->can2TxPin = Gpio::Unassigned;
     engineConfiguration->canWriteEnabled = false;
     engineConfiguration->canReadEnabled = false;
     engineConfiguration->canNbcType = CAN_BUS_NBC_NONE;
-    //engineConfiguration->binarySerialTxPin = Gpio::D5;
-    //engineConfiguration->binarySerialRxPin = Gpio::D6;
+    
+    engineConfiguration->binarySerialTxPin = Gpio::D5;
+    engineConfiguration->binarySerialRxPin = Gpio::D6;
 }
 
 void setup_custom_board_overrides() {
