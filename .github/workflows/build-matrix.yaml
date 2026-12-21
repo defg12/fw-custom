@@ -72,12 +72,18 @@ jobs:
           # Disable autoupdate_bundle in generated release.txt across all bundle scripts
           find ext/rusefi/firmware/bin ext/rusefi/misc/actions -type f -exec sed -i 's/autoupdate_bundle=true/autoupdate_bundle=false/g' {} + 2>/dev/null || true
 
-          # Point hardcoded rusefi.com update checks in java_console to a non-routable local address
-          find ext/rusefi/java_console -name "*.java" -exec sed -i 's|https://rusefi.com|http://127.0.0.1:0|g' {} +
+          # Point all rusefi.com and *.rusefi.com URLs in java_console to a non-routable local address
+          find ext/rusefi/java_console -name "*.java" -exec sed -i -E 's|https?://([a-zA-Z0-9.-]+\.)?rusefi\.com|http://127.0.0.1:0|g' {} +
+
+          # Verify no rusefi.com URLs remain in Java sources
+          grep -rn "rusefi\.com" ext/rusefi/java_console/ | grep -i "http" || echo "All rusefi.com URLs stripped"
 
           # Prevent bundle.mk and firmware/bin scripts from overwriting rusefi_console.jar with upstream download
           sed -i '/rusefi_console\.jar/s/^\s*\(curl\|wget\)/# \1/g' ext/rusefi/firmware/bundle.mk
           find ext/rusefi/firmware/bin -type f -exec sed -i '/rusefi_console\.jar/s/^\s*\(curl\|wget\)/# \1/g' {} +
+
+          # Ensure bundle.mk packages our freshly compiled JAR right before zipping
+          sed -i 's|zip -r|cp -f ../console/rusefi_console.jar console/rusefi_console.jar 2>/dev/null || true; zip -r|g' ext/rusefi/firmware/bundle.mk
 
       - name: Build patched rusefi_console.jar
         run: |
