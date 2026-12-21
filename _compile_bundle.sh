@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+export BUNDLE_SIMULATOR=no
 cd ext/rusefi/firmware/
 
 # Disable autoupdate_bundle in generated release.txt
