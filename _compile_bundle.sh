@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-export BUNDLE_SIMULATOR=no
+
 cd ext/rusefi/firmware/
+# Remove simulator build dependency and packaging lines from bundle.mk
+sed -i 's|../simulator/build/rusefi_simulator.linux||g' bundle.mk
+sed -i '/rusefi_simulator/d' bundle.mk
 
 # Disable autoupdate_bundle in generated release.txt
 sed -i 's/autoupdate_bundle=true/autoupdate_bundle=false/g' ../misc/actions/*.sh ../java_console/build.gradle 2>/dev/null || true
