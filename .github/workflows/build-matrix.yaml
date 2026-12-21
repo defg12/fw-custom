@@ -95,15 +95,15 @@ jobs:
           sed -i '/rusefi_console\.jar/s/^\s*\(curl\|wget\)/# \1/g' ext/rusefi/firmware/bundle.mk
           find ext/rusefi/firmware/bin -type f -exec sed -i '/rusefi_console\.jar/s/^\s*\(curl\|wget\)/# \1/g' {} +
 
-          # Ensure bundle.mk packages our freshly compiled JAR right before zipping
-          sed -i 's#zip -r#cp -f ../console/rusefi_console.jar console/rusefi_console.jar 2>/dev/null || true\; zip -r#g' ext/rusefi/firmware/bundle.mk
+          # Ensure bundle.mk packages our freshly compiled JAR right before zipping (guarding against self-copy)
+          sed -i 's#zip -r#mkdir -p console \&\& [ ../console/rusefi_console.jar -ef console/rusefi_console.jar ] || cp -f ../console/rusefi_console.jar console/rusefi_console.jar 2>/dev/null || true\; zip -r#g' ext/rusefi/firmware/bundle.mk
 
       - name: Build patched rusefi_console.jar
         run: |
           cd ext/rusefi
           chmod +x gradlew
           ./gradlew :ui:shadowJar
-          JAR_PATH=$(find . -maxdepth 4 -path "*/build/*" -name "rusefi_console*.jar" -size +5M | head -n 1)
+          JAR_PATH=$(find . -path "*/build/libs/*.jar" -size +5M | head -n 1)
           echo "Found built JAR: $JAR_PATH"
           test -n "$JAR_PATH"
           mkdir -p console
