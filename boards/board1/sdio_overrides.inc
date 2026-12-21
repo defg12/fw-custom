@@ -160,23 +160,23 @@ extern "C" {
         return HAL_SUCCESS;
     }
 
-    bool __wrap_sdcRead(SDCDriver *sdcp, uint32_t startblk, uint8_t *buf, uint32_t n) {
-        if (sdcp == nullptr) return HAL_FAILED;
-        for (int i = 0; i < 100 && sdcp->state != BLK_ACTIVE; i++) {
+   bool __wrap_sdcRead(SDCDriver *sdcp, uint32_t startblk, uint8_t *buf, uint32_t n) {
+        if (sdcp == nullptr || sdcp->sdio == nullptr) return HAL_FAILED;
+        for (int i = 0; i < 40 && (sdcp->state == BLK_STOP || sdcp->state == BLK_UNINIT); i++) {
             chThdSleepMilliseconds(5);
         }
-        if (sdcp->state != BLK_ACTIVE) {
+        if (sdcp->state != BLK_ACTIVE && sdcp->state != BLK_CONNECTING) {
             return HAL_FAILED;
         }
         return __wrap_sdc_lld_read(sdcp, startblk, buf, n);
     }
 
     bool __wrap_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n) {
-        if (sdcp == nullptr) return HAL_FAILED;
-        for (int i = 0; i < 100 && sdcp->state != BLK_ACTIVE; i++) {
+        if (sdcp == nullptr || sdcp->sdio == nullptr) return HAL_FAILED;
+        for (int i = 0; i < 40 && (sdcp->state == BLK_STOP || sdcp->state == BLK_UNINIT); i++) {
             chThdSleepMilliseconds(5);
         }
-        if (sdcp->state != BLK_ACTIVE) {
+        if (sdcp->state != BLK_ACTIVE && sdcp->state != BLK_CONNECTING) {
             return HAL_FAILED;
         }
         return __wrap_sdc_lld_write(sdcp, startblk, buf, n);
