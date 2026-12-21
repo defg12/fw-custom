@@ -75,12 +75,9 @@ jobs:
 
       - name: Build patched rusefi_console.jar
         run: |
-          cd ext/rusefi/java_console
+          cd ext/rusefi
           chmod +x gradlew
           ./gradlew :ui:shadowJar
-          cd ../../..
-          mkdir -p ext/rusefi/console
-          cp ext/rusefi/java_console/ui/build/libs/rusefi_console.jar ext/rusefi/console/rusefi_console.jar
 
       - name: Set run variables
         id: set-variables
