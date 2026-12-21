@@ -3,23 +3,6 @@
 #include "ff.h"
 #include "hal.h"
 
-struct SdLoggingRange {
-    uint16_t firstId;
-    uint16_t count;
-};
-
-#define MLG_SOURCE(x) 0
-#define LOG_FIELD_CONSTNESS_SPECIFIER_STORAGE const
-
-namespace MLG { namespace Entries { struct Field {
-    Field(int, const char* n, const char*, int) : name(n) {}
-    Field(int, int, int, const char* n, const char*) : name(n) {}
-    const char* name;
-    const char* getName() const { return name; }
-}; } }
-
-#include <log_fields_generated.h>
-
 Gpio getCommsLedPin() { return Gpio::Unassigned; }
 Gpio getRunningLedPin() { return Gpio::Unassigned; }
 Gpio getWarningLedPin() { return Gpio::Unassigned; }
@@ -132,31 +115,6 @@ static void cmdSdUnmount() {
 
 #if HAL_USE_SDC
 extern "C" {
-
-    bool __real_sdcRead(SDCDriver *sdcp, uint32_t startblk, uint8_t *buf, uint32_t n);
-    bool __wrap_sdcRead(SDCDriver *sdcp, uint32_t startblk, uint8_t *buf, uint32_t n) {
-        if (sdcp == nullptr) return HAL_FAILED;
-        for (int i = 0; i < 100 && sdcp->state != BLK_ACTIVE; i++) {
-            chThdSleepMilliseconds(5);
-        }
-        if (sdcp->state != BLK_ACTIVE) {
-            return HAL_FAILED;
-        }
-        return __real_sdcRead(sdcp, startblk, buf, n);
-    }
-
-    bool __real_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n);
-    bool __wrap_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n) {
-        if (sdcp == nullptr) return HAL_FAILED;
-        for (int i = 0; i < 100 && sdcp->state != BLK_ACTIVE; i++) {
-            chThdSleepMilliseconds(5);
-        }
-        if (sdcp->state != BLK_ACTIVE) {
-            return HAL_FAILED;
-        }
-        return __real_sdcWrite(sdcp, startblk, buf, n);
-    }
-
     static uint8_t sramWriteBounceBuf[512] __attribute__((aligned(4)));
     static uint8_t sramReadBounceBuf[512]  __attribute__((aligned(4)));
 
@@ -221,6 +179,7 @@ extern "C" {
 
     bool __wrap_sdc_lld_write(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t blocks) {
         if (sdcp == nullptr || sdcp->sdio == nullptr) return HAL_FAILED;
+        if (sdcp->state != BLK_ACTIVE) return HAL_FAILED;
 
         for (uint32_t i = 0; i < blocks; i++) {
             const uint8_t *src = buf + (i * 512U);
@@ -295,6 +254,7 @@ extern "C" {
 
     bool __wrap_sdc_lld_read(SDCDriver *sdcp, uint32_t startblk, uint8_t *buf, uint32_t blocks) {
         if (sdcp == nullptr || sdcp->sdio == nullptr) return HAL_FAILED;
+        if (sdcp->state != BLK_ACTIVE) return HAL_FAILED;
 
         for (uint32_t i = 0; i < blocks; i++) {
             uint8_t *dst = buf + (i * 512U);
@@ -313,6 +273,28 @@ extern "C" {
             chThdYield();
         }
         return HAL_SUCCESS;
+    }
+
+    bool __wrap_sdcRead(SDCDriver *sdcp, uint32_t startblk, uint8_t *buf, uint32_t n) {
+        if (sdcp == nullptr) return HAL_FAILED;
+        for (int i = 0; i < 100 && sdcp->state != BLK_ACTIVE; i++) {
+            chThdSleepMilliseconds(5);
+        }
+        if (sdcp->state != BLK_ACTIVE) {
+            return HAL_FAILED;
+        }
+        return __wrap_sdc_lld_read(sdcp, startblk, buf, n);
+    }
+
+    bool __wrap_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n) {
+        if (sdcp == nullptr) return HAL_FAILED;
+        for (int i = 0; i < 100 && sdcp->state != BLK_ACTIVE; i++) {
+            chThdSleepMilliseconds(5);
+        }
+        if (sdcp->state != BLK_ACTIVE) {
+            return HAL_FAILED;
+        }
+        return __wrap_sdc_lld_write(sdcp, startblk, buf, n);
     }
 }
 #endif
@@ -502,40 +484,6 @@ extern "C" {
 }
 #endif
 */
-
-static bool shouldLogSdField(const char* name) {
-    if (!name) return false;
-    static const char* const keywords[] = {
-        "Time", "RPM", "CLT", "IAT", "TPS", "MAP", "Baro", "Lambda", "AFR",
-        "VBatt", "VBat", "VIgn", "Oil", "Pulse", "Injection", "Duty", "Ign",
-        "Advance", "Dwell", "Idle", "Launch", "Trigger", "Sync", "Fuel", "STFT", "Error"
-    };
-    for (const char* kw : keywords) {
-        if (strstr(name, kw) != nullptr) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static void configureDefaultSdLoggingProfile() {
-    memset(config->sdLoggingFieldMask, 0, sizeof(config->sdLoggingFieldMask));
-    engineConfiguration->useCustomSdLoggingProfile = true;
-    config->sdLoggingSchemaId = sdLoggingSchemaId;
-
-    const auto* range = sdLoggingRanges;
-    uint16_t offset = 0;
-    for (const auto& field : fields) {
-        const uint16_t id = range->firstId + offset;
-        if (++offset == range->count) {
-            ++range;
-            offset = 0;
-        }
-        if (id != UINT16_MAX && shouldLogSdField(field.getName())) {
-            config->sdLoggingFieldMask[id / 8] |= (1u << (id % 8));
-        }
-    }
-}
 
 static void customBoardInitHardware() {
     palSetPadMode(GPIOC, 8,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_FLOATING);
