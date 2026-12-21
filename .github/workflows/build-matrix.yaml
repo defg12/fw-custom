@@ -59,7 +59,17 @@ jobs:
 
           # Clear BYPASS (48MHz) and set CLKDIV = 2 (12000 kHz) right after blkConnect(&EFI_SDC_DEVICE)
           sed -i 's/return reinterpret_cast<BaseBlockDevice\*>(\&EFI_SDC_DEVICE);/SDIO->CLKCR = (SDIO->CLKCR \& ~(SDIO_CLKCR_CLKDIV_Msk | SDIO_CLKCR_BYPASS | SDIO_CLKCR_PWRSAV)) | (6U << SDIO_CLKCR_CLKDIV_Pos) | SDIO_CLKCR_CLKEN; return reinterpret_cast<BaseBlockDevice*>(\&EFI_SDC_DEVICE);/g' ext/rusefi/firmware/hw_layer/mmc_card.cpp
-   
+     
+          # Remove simulator build dependency and packaging lines from bundle.mk
+          sed -i 's|../simulator/build/rusefi_simulator.linux||g' ext/rusefi/firmware/bundle.mk
+          sed -i '/rusefi_simulator/d' ext/rusefi/firmware/bundle.mk
+
+          # Disable autoupdate_bundle in generated release.txt
+          sed -i 's/autoupdate_bundle=true/autoupdate_bundle=false/g' ext/rusefi/misc/actions/*.sh ext/rusefi/java_console/build.gradle 2>/dev/null || true
+
+          # Point hardcoded rusefi.com update checks in java_console to a non-routable local address
+          find ext/rusefi/java_console -name "*.java" -exec sed -i 's|https://rusefi.com|http://127.0.0.1:0|g' {} +
+
       - name: Set run variables
         id: set-variables
         run: |
@@ -73,7 +83,7 @@ jobs:
             # uncomment this line for upload! echo 'upload=ftp_upload_bundles' >> $GITHUB_OUTPUT
             # not pushing from matrix
             echo 'push=true' >> $GITHUB_OUTPUT
-            echo 'sim=true' >> $GITHUB_OUTPUT
+            echo 'sim=false' >> $GITHUB_OUTPUT
           else
             echo 'push=false' >> $GITHUB_OUTPUT
             echo 'sim=false' >> $GITHUB_OUTPUT
