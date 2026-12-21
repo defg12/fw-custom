@@ -185,6 +185,7 @@ extern "C" {
         }
         return __wrap_sdc_lld_write(sdcp, startblk, buf, n);
     }
+}
 #endif
 
 /*
