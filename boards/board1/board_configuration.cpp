@@ -9,7 +9,7 @@ Gpio getWarningLedPin() { return Gpio::Unassigned; }
 Gpio getErrorLedPin() { return Gpio::Unassigned; }
 
 static uint8_t      g_sdioClkDiv  = 6; // 6 -> 6000 kHz
-#include "sdio_overrides.inc"
+// #include "sdio_overrides.inc"
 
 static void cmdSetSdDiv(int div) {
     if (div < 0 || div > 255) {
