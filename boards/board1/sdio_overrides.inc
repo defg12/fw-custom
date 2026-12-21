@@ -160,30 +160,41 @@ extern "C" {
         return HAL_SUCCESS;
     }
 
-   bool __wrap_sdcRead(SDCDriver *sdcp, uint32_t startblk, uint8_t *buf, uint32_t n) {
-        if (sdcp == nullptr || sdcp->sdio == nullptr) return HAL_FAILED;
-        if (sdcp->state == BLK_READY) {
-            sdcConnect(sdcp);
-        }
-        if (sdcp->state != BLK_ACTIVE && sdcp->state != BLK_CONNECTING) {
-            static uint32_t lastWarn = 0;
-            if (++lastWarn % 500 == 1) {
-                efiPrintf("sdcRead blocked: state=%d", (int)sdcp->state);
+    static bool ensureSdcActive(SDCDriver *sdcp) {
+        if (sdcp == nullptr || sdcp->sdio == nullptr) return false;
+        if (sdcp->state == BLK_ACTIVE) return true;
+
+        if (sdcp->state == BLK_READY || sdcp->state == BLK_STOP) {
+            static const SDCConfig sdc1bitCfg = { SDC_MODE_1BIT, 0 };
+            if (sdcp->state == BLK_READY) {
+                sdcStop(sdcp);
             }
-            return HAL_FAILED;
+            sdcStart(sdcp, &sdc1bitCfg);
+            if (sdcConnect(sdcp) == HAL_SUCCESS) {
+                uint32_t clkcr = sdcp->sdio->CLKCR;
+                clkcr &= ~(SDIO_CLKCR_CLKDIV_Msk | SDIO_CLKCR_BYPASS | SDIO_CLKCR_PWRSAV);
+                clkcr |= ((uint32_t)g_sdioClkDiv << SDIO_CLKCR_CLKDIV_Pos) | SDIO_CLKCR_CLKEN;
+                sdcp->sdio->CLKCR = clkcr;
+                return (sdcp->state == BLK_ACTIVE);
+            }
         }
-        return __wrap_sdc_lld_read(sdcp, startblk, buf, n);
+        return (sdcp->state == BLK_ACTIVE);
     }
 
-    bool __wrap_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n) {
-        if (sdcp == nullptr || sdcp->sdio == nullptr) return HAL_FAILED;
-        if (sdcp->state == BLK_READY) {
-            sdcConnect(sdcp);
-        }
-        if (sdcp->state != BLK_ACTIVE && sdcp->state != BLK_CONNECTING) {
+    bool __real_sdcRead(SDCDriver *sdcp, uint32_t startblk, uint8_t *buf, uint32_t n);
+    bool __wrap_sdcRead(SDCDriver *sdcp, uint32_t startblk, uint8_t *buf, uint32_t n) {
+        if (!ensureSdcActive(sdcp)) {
             return HAL_FAILED;
         }
-        return __wrap_sdc_lld_write(sdcp, startblk, buf, n);
+        return __real_sdcRead(sdcp, startblk, buf, n);
+    }
+
+    bool __real_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n);
+    bool __wrap_sdcWrite(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t n) {
+        if (!ensureSdcActive(sdcp)) {
+            return HAL_FAILED;
+        }
+        return __real_sdcWrite(sdcp, startblk, buf, n);
     }
 }
 #endif
