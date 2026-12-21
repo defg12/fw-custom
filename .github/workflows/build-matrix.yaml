@@ -98,17 +98,17 @@ jobs:
           # Ensure bundle.mk packages our freshly compiled JAR right before zipping
           sed -i 's#zip -r#cp -f ../console/rusefi_console.jar console/rusefi_console.jar 2>/dev/null || true\; zip -r#g' ext/rusefi/firmware/bundle.mk
 
-      - name: Build patched rusefi_console.jar
+            - name: Build patched rusefi_console.jar
         run: |
           cd ext/rusefi
           chmod +x gradlew
           ./gradlew :ui:shadowJar
-          BUILT_JAR=$(find java_console/ui/build/libs -maxdepth 1 -name "*.jar" ! -name "*-plain.jar" | head -n 1)
-          echo "Found built JAR: $BUILT_JAR"
-          cp -f "$BUILT_JAR" console/rusefi_console.jar
+          JAR_PATH=$(find . -maxdepth 4 -name "rusefi_console*.jar" -size +5M | head -n 1)
+          echo "Found built JAR: $JAR_PATH"
+          test -n "$JAR_PATH"
+          mkdir -p console
+          cp -f "$JAR_PATH" console/rusefi_console.jar
           ls -lh console/rusefi_console.jar
-          test $(stat -c%s console/rusefi_console.jar) -gt 5000000
-
 
       - name: Set run variables
         id: set-variables
