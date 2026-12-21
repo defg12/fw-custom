@@ -98,7 +98,7 @@ jobs:
           # Ensure bundle.mk packages our freshly compiled JAR right before zipping
           sed -i 's#zip -r#cp -f ../console/rusefi_console.jar console/rusefi_console.jar 2>/dev/null || true\; zip -r#g' ext/rusefi/firmware/bundle.mk
 
-            - name: Build patched rusefi_console.jar
+      - name: Build patched rusefi_console.jar
         run: |
           cd ext/rusefi
           chmod +x gradlew
