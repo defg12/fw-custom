@@ -57,7 +57,7 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
  
-      - name: Patch SDIO PD2 floating, 1-bit mode, and 12MHz clock (CLKDIV=2)
+      - name: Patch SDIO PD2 floating, 1-bit mode, 12MHz clock, and disable console updater
         run: |
           # Force 1-bit SDIO mode natively in mmc_card.cpp
           sed -i 's/#define RE_SDC_MODE SDC_MODE_4BIT/#define RE_SDC_MODE SDC_MODE_1BIT/g' ext/rusefi/firmware/hw_layer/mmc_card.cpp
@@ -72,11 +72,25 @@ jobs:
           # Disable autoupdate_bundle in generated release.txt across all bundle scripts
           find ext/rusefi/firmware/bin ext/rusefi/misc/actions -type f -exec sed -i 's/autoupdate_bundle=true/autoupdate_bundle=false/g' {} + 2>/dev/null || true
 
-          # Point all rusefi.com and *.rusefi.com URLs in java_console to a non-routable local address
-          find ext/rusefi/java_console -name "*.java" -exec sed -i -E 's|https?://([a-zA-Z0-9.-]+\.)?rusefi\.com|http://127.0.0.1:0|g' {} +
+          # Find Java files handling update checks and make their void methods return early
+          python3 - << 'EOF'
+          import pathlib, re
 
-          # Verify no rusefi.com URLs remain in Java sources
-          grep -rn "rusefi\.com" ext/rusefi/java_console/ | grep -i "http" || echo "All rusefi.com URLs stripped"
+          root = pathlib.Path("ext/rusefi/java_console")
+          keywords = ("auto_update_root_url", "universal_updater_installer_url", "autoupdate_bundle")
+
+          for path in root.rglob("*.java"):
+              text = path.read_text(encoding="utf-8", errors="ignore")
+              if any(k in text for k in keywords):
+                  print(f"Patching early return in: {path}")
+                  # Insert 'return;' right after opening brace of void methods (ignoring abstract/interface signatures)
+                  patched = re.sub(
+                      r'(\b(?:public|private|protected)\s+(?:static\s+)?void\s+\w+\s*\([^;{]*\)\s*\{)',
+                      r'\1 if (true) return;',
+                      text
+                  )
+                  path.write_text(patched, encoding="utf-8")
+          EOF
 
           # Prevent bundle.mk and firmware/bin scripts from overwriting rusefi_console.jar with upstream download
           sed -i '/rusefi_console\.jar/s/^\s*\(curl\|wget\)/# \1/g' ext/rusefi/firmware/bundle.mk
