@@ -532,7 +532,6 @@ static void setDefaultInjectorPins() {
 static void customBoardDefaultConfiguration() {
     setDefaultIgnitionPins();
     setDefaultInjectorPins();
-    configureDefaultSdLoggingProfile();
     
     engineConfiguration->useMetricOnInterface = true;
     engineConfiguration->triggerInputPins[0] = Gpio::B5;
