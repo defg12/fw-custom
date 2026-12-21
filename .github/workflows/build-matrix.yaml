@@ -103,7 +103,12 @@ jobs:
           cd ext/rusefi
           chmod +x gradlew
           ./gradlew :ui:shadowJar
+          BUILT_JAR=$(find java_console/ui/build/libs -maxdepth 1 -name "*.jar" ! -name "*-plain.jar" | head -n 1)
+          echo "Found built JAR: $BUILT_JAR"
+          cp -f "$BUILT_JAR" console/rusefi_console.jar
           ls -lh console/rusefi_console.jar
+          test $(stat -c%s console/rusefi_console.jar) -gt 5000000
+
 
       - name: Set run variables
         id: set-variables
