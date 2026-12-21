@@ -63,8 +63,8 @@ extern "C" {
     }
 
     bool __wrap_sdc_lld_write(SDCDriver *sdcp, uint32_t startblk, const uint8_t *buf, uint32_t blocks) {
-        /* if (sdcp == nullptr || sdcp->sdio == nullptr) return HAL_FAILED; */
-        if (sdcp->state != BLK_ACTIVE) return HAL_FAILED;
+        if (sdcp == nullptr || sdcp->sdio == nullptr) return HAL_FAILED;
+        /* if (sdcp->state != BLK_ACTIVE) return HAL_FAILED; */
 
         for (uint32_t i = 0; i < blocks; i++) {
             const uint8_t *src = buf + (i * 512U);
@@ -138,8 +138,8 @@ extern "C" {
     }
 
     bool __wrap_sdc_lld_read(SDCDriver *sdcp, uint32_t startblk, uint8_t *buf, uint32_t blocks) {
-        /* if (sdcp == nullptr || sdcp->sdio == nullptr) return HAL_FAILED; */
-        if (sdcp->state != BLK_ACTIVE) return HAL_FAILED;
+        if (sdcp == nullptr || sdcp->sdio == nullptr) return HAL_FAILED;
+        /* if (sdcp->state != BLK_ACTIVE) return HAL_FAILED; */
 
         for (uint32_t i = 0; i < blocks; i++) {
             uint8_t *dst = buf + (i * 512U);
