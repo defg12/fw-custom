@@ -62,8 +62,8 @@
 #define adc_channel_e_EFI_ADC_ERROR 50
 #define adc_channel_e_EFI_ADC_NONE 0
 #define adc_channel_e_EFI_ADC_TOTAL_CHANNELS 49
-#define adc_channel_e_enum 0="NONE",10="Aux ADC 1 (PB1)",12="Aux ADC 2 (PC1)",1="CLT (PA0)",16="IAT (PC5)",15="Lambda (PC4)",4="MAP (PA3)",3="Oil Press (PA2)",2="TPS (PA1)",11="Temp ADC 1 (PC0)",13="Temp ADC 2 (PC2)"
-#define adc_channel_e_fullenum "NONE","CLT (PA0)","TPS (PA1)","Oil Press (PA2)","MAP (PA3)","INVALID","INVALID","INVALID","INVALID","INVALID","Aux ADC 1 (PB1)","Temp ADC 1 (PC0)","Aux ADC 2 (PC1)","Temp ADC 2 (PC2)","INVALID","Lambda (PC4)","IAT (PC5)","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID"
+#define adc_channel_e_enum 0="NONE",10="Aux ADC 1 (PB1)",12="Aux ADC 2 (PC1)",9="Batt Ref (PB0)",1="CLT (PA0)",16="IAT (PC5)",15="Lambda (PC4)",4="MAP (PA3)",3="Oil Press (PA2)",2="TPS (PA1)",11="Temp ADC 1 (PC0)",13="Temp ADC 2 (PC2)"
+#define adc_channel_e_fullenum "NONE","CLT (PA0)","TPS (PA1)","Oil Press (PA2)","MAP (PA3)","INVALID","INVALID","INVALID","INVALID","Batt Ref (PB0)","Aux ADC 1 (PB1)","Temp ADC 1 (PC0)","Aux ADC 2 (PC1)","Temp ADC 2 (PC2)","INVALID","Lambda (PC4)","IAT (PC5)","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID"
 #define ADC_CHANNEL_NONE 0
 #define afr_sensor_s_size 20
 #define air_pressure_sensor_config_s_size 12
@@ -1697,7 +1697,7 @@
 #define show_default_engine_type false
 #define show_tcu_gauges false
 #define show_vvt_output_pin true
-#define SIGNATURE_HASH 2727000363
+#define SIGNATURE_HASH 2658487316
 #define SIMULATOR_TUNE_BIN_FILE_NAME "generated/simulator_tune_image.bin"
 #define SIMULATOR_TUNE_BIN_FILE_NAME_PREFIX "generated/simulator_tune_image"
 #define SIMULATOR_TUNE_BIN_FILE_NAME_SUFFIX ".bin"
@@ -2368,7 +2368,7 @@
 #define ts_show_wbo_canbus_set_index true
 #define ts_show_wbo_canbus_set_type false
 #define ts_show_wot_enrichment true
-#define TS_SIGNATURE "rusEFI main.2026.12.22.skystar.2727000363"
+#define TS_SIGNATURE "rusEFI main.2026.12.22.skystar.2658487316"
 #define TS_SIMULATE_CAN '>'
 #define TS_SIMULATE_CAN_char >
 #define TS_TEST_COMMAND 't'
