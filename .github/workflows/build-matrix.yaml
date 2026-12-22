@@ -103,17 +103,7 @@ jobs:
           cd ext/rusefi
           chmod +x gradlew
           ./gradlew :ui:shadowJar
-          JAR_PATH=""
-          for f in $(find . -name "*.jar" ! -name "*wrapper*" ! -name "*enum_to_string*" ! -name "*config_definition*"); do
-            if unzip -p "$f" META-INF/MANIFEST.MF 2>/dev/null | grep -q "Main-Class:"; then
-              echo "Runnable JAR candidate: $f ($(du -h "$f" | cut -f1))"
-              JAR_PATH="$f"
-            fi
-          done
-          echo "Found built JAR: $JAR_PATH"
-          test -n "$JAR_PATH"
-          mkdir -p console
-          [ "$JAR_PATH" -ef console/rusefi_console.jar ] || cp -f "$JAR_PATH" console/rusefi_console.jar
+          test -s console/rusefi_console.jar
           ls -lh console/rusefi_console.jar
 
       - name: Upload patched rusefi_console.jar
