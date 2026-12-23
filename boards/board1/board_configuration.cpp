@@ -121,6 +121,9 @@ static void cmdSdUnmount() {
 }
 
 static void customBoardInitHardware() {
+    palSetPadMode(GPIOA, 4, PAL_MODE_OUTPUT_PUSHPULL | PAL_STM32_OSPEED_HIGHEST);
+    palSetPad(GPIOA, 4);
+    
     palSetPadMode(GPIOC, 8,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_FLOATING);
     palSetPadMode(GPIOC, 9,  PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_FLOATING);
     palSetPadMode(GPIOC, 10, PAL_MODE_ALTERNATE(12) | PAL_STM32_OSPEED_HIGHEST | PAL_STM32_PUPDR_FLOATING);
@@ -252,10 +255,10 @@ static void customBoardDefaultConfiguration() {
     }
     
     // SPI
-    engineConfiguration->is_enabled_spi_1 = false;
-    engineConfiguration->spi1mosiPin = Gpio::Unassigned;
-    engineConfiguration->spi1misoPin = Gpio::Unassigned;
-    engineConfiguration->spi1sckPin  = Gpio::Unassigned;
+    engineConfiguration->is_enabled_spi_1 = true;
+    engineConfiguration->spi1mosiPin = Gpio::A7;
+    engineConfiguration->spi1misoPin = Gpio::A6;
+    engineConfiguration->spi1sckPin  = Gpio::A5;
     engineConfiguration->is_enabled_spi_2 = false;
     engineConfiguration->spi2mosiPin = Gpio::Unassigned;
     engineConfiguration->spi2misoPin = Gpio::Unassigned;
