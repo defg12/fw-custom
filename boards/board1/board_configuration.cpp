@@ -11,6 +11,10 @@ Gpio getErrorLedPin() { return Gpio::Unassigned; }
 static uint8_t      g_sdioClkDiv  = 6; // 6 -> 6000 kHz
 // #include "sdio_overrides.inc"
 
+static const char defaultLuaScript[] =
+#include "wb_heater.lua"
+;
+
 static void cmdSetSdDiv(int div) {
     if (div < 0 || div > 255) {
         efiPrintf("Usage: sddiv <0..255> (0=24MHz, 2=12MHz, 6=6MHz, 10=4MHz)");
@@ -186,6 +190,30 @@ static void customBoardDefaultConfiguration() {
     // O2 Heater 
     engineConfiguration->luaOutputPins[0] = Gpio::E6;
     engineConfiguration->luaOutputPinsMode[0] = OM_DEFAULT;
+    std::strncpy(config->luaScript, defaultLuaScript, sizeof(config->luaScript) - 1);
+    config->luaScript[sizeof(config->luaScript) - 1] = '\0';
+    // Enable Boost control
+    engineConfiguration->boostType = OPEN_LOOP_BOOST;
+    engineConfiguration->minimumBoostClosedLoopMap = 110;
+    engineConfiguration->boostPid.offset = 0;
+    engineConfiguration->boostPid.pFactor = 0.5f;
+    engineConfiguration->boostPid.iFactor = 0.3f;
+    engineConfiguration->boostPid.dFactor = 0.0f;
+    engineConfiguration->boostPid.minValue = -20;
+    engineConfiguration->boostPid.maxValue = 20;
+    for (int i = 0; i < BOOST_RPM_COUNT; i++) {
+        config->boostRpmBins[i] = DEFAULT_BOOST_RPMS[i]; //
+    }
+    for (int i = 0; i < BOOST_LOAD_COUNT; i++) {
+        config->boostOpenLoopLoadBins[i] = DEFAULT_BOOST_LOADS[i]; //
+        config->boostClosedLoopLoadBins[i] = DEFAULT_BOOST_LOADS[i]; //
+    }
+    for (int loadIdx = 0; loadIdx < BOOST_LOAD_COUNT; loadIdx++) { //
+        for (int rpmIdx = 0; rpmIdx < BOOST_RPM_COUNT; rpmIdx++) { //
+            config->boostTableOpenLoop[loadIdx][rpmIdx] = DEFAULT_BOOST_OPEN_LOOP[loadIdx][rpmIdx]; //
+            config->boostTableClosedLoop[loadIdx][rpmIdx] = DEFAULT_BOOST_CLOSED_LOOP[loadIdx][rpmIdx]; //
+        }
+    }
     // SPI
     engineConfiguration->is_enabled_spi_1 = false;
     engineConfiguration->spi1mosiPin = Gpio::Unassigned;
