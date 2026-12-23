@@ -137,6 +137,7 @@ static void customBoardConfigOverrides() {
     engineConfiguration->vbattAdcChannel = EFI_ADC_8; // PB0
     engineConfiguration->clt.config.bias_resistor = 2400;
     engineConfiguration->iat.config.bias_resistor = 2400;
+    
 }
 
 static void setDefaultIgnitionPins() {
@@ -164,9 +165,28 @@ static void customBoardDefaultConfiguration() {
     setDefaultInjectorPins();
     
     engineConfiguration->useMetricOnInterface = true;
+    // Triggers
     engineConfiguration->triggerInputPins[0] = Gpio::B5;
     engineConfiguration->camInputs[0] = Gpio::B4;
-
+    // Fuel Pump
+    engineConfiguration->fuelPumpPin = Gpio::E3;
+    engineConfiguration->fuelPumpPinMode = OM_DEFAULT;
+    engineConfiguration->startUpFuelPumpDuration = 3.0f;
+    // Launch activation switch input pin
+    engineConfiguration->launchActivatePin = Gpio::e0;
+    engineConfiguration->launchActivatePinMode = PI_DEFAULT;
+    engineConfiguration->launchControlEnabled = true;
+    ngineConfiguration->launchRpm = 3500;
+    engineConfiguration->launchActivationMode = SWITCH_INPUT_LAUNCH;
+    ngineConfiguration->launchRpmWindow = 500;
+    engineConfiguration->launchSparkCutEnable = true;
+    engineConfiguration->launchFuelCutEnable = false;
+    engineConfiguration->launchTimingRetard = 10;
+    engineConfiguration->launchSmoothRetard = true;
+    // O2 Heater 
+    engineConfiguration->luaOutputPins[0] = Gpio::E6;
+    engineConfiguration->luaOutputPinsMode[0] = OM_DEFAULT;
+    // SPI
     engineConfiguration->is_enabled_spi_1 = false;
     engineConfiguration->spi1mosiPin = Gpio::Unassigned;
     engineConfiguration->spi1misoPin = Gpio::Unassigned;
@@ -181,11 +201,11 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->spi3mosiPin = Gpio::Unassigned;
     engineConfiguration->spi3misoPin = Gpio::Unassigned;
     engineConfiguration->spi3sckPin  = Gpio::Unassigned;
-
+    // SD Card
     engineConfiguration->isSdCardEnabled = true;
     engineConfiguration->sdCardCsPin = Gpio::Unassigned;
     engineConfiguration->sdCardSpiDevice = SPI_NONE;
-
+    // Analog inputs
     engineConfiguration->clt.adcChannel = EFI_ADC_0;
     engineConfiguration->tps1_1AdcChannel = EFI_ADC_1;
     engineConfiguration->map.sensor.hwChannel = EFI_ADC_3;
@@ -202,14 +222,14 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->auxLinear2.hwChannel = EFI_ADC_NONE;
     engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_NONE;
     engineConfiguration->analogInputDividerCoefficient = (4.7f + 6.8f) / 6.8f;
-
+    // ETB
     for (size_t i = 0; i < efi::size(engineConfiguration->etbIo); i++) {
         engineConfiguration->etbIo[i].directionPin1 = Gpio::Unassigned;
         engineConfiguration->etbIo[i].directionPin2 = Gpio::Unassigned;
         engineConfiguration->etbIo[i].controlPin = Gpio::Unassigned;
         engineConfiguration->etbIo[i].disablePin = Gpio::Unassigned;
     }
-    
+    // CAN
     engineConfiguration->canRxPin = Gpio::D0;
     engineConfiguration->canTxPin = Gpio::D1;
     //engineConfiguration->canRxPin = Gpio::Unassigned;
@@ -219,7 +239,7 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->canWriteEnabled = false;
     engineConfiguration->canReadEnabled = false;
     engineConfiguration->canNbcType = CAN_BUS_NBC_NONE;
-    
+    // Serial
     engineConfiguration->binarySerialTxPin = Gpio::D5;
     engineConfiguration->binarySerialRxPin = Gpio::D6;
 }
