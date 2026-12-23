@@ -1,7 +1,7 @@
 ifneq ($(PROJECT_CPU),simulator)
 BOARDCPPSRC += \
     $(BOARD_DIR)/board_configuration.cpp \
-    BOARDCPPSRC += $(BOARD_DIR)/board_storage.cpp
+    $(BOARD_DIR)/board_storage.cpp
 BOARDINC += $(BOARD_DIR)
 DDEFS += -DLED_CRITICAL_ERROR_BRAIN_PIN=Gpio::B2
 DDEFS += -DEFI_STORAGE_MFS=TRUE
