@@ -3,11 +3,11 @@
 #include "ff.h"
 #include "hal.h"
 #include "boost_tables.h"
-#include "settings.h"
+//#include "settings.h"
 
-static const char defaultLuaScript[] =
-#include "wb_heater.lua"
-;
+//static const char defaultLuaScript[] =
+//#include "wb_heater.lua"
+//;
 
 Gpio getCommsLedPin() { return Gpio::Unassigned; }
 Gpio getRunningLedPin() { return Gpio::Unassigned; }
@@ -143,11 +143,16 @@ static void customBoardConfigOverrides() {
     engineConfiguration->vbattAdcChannel = EFI_ADC_8; // PB0
     engineConfiguration->clt.config.bias_resistor = 2400;
     engineConfiguration->iat.config.bias_resistor = 2400;
+    engineConfiguration->oilTempSensor.config.bias_resistor = 2400;
+    engineConfiguration->fuelTempSensor.config.bias_resistor = 2400;
+    engineConfiguration->auxTempSensor1.config.bias_resistor = 2400;
+    engineConfiguration->auxTempSensor2.config.bias_resistor = 2400;
+    
     // Only load compiled wb_heater.lua if the Lua script buffer is currently empty
-    const char* currentScript = getLuaScript();
-    if (currentScript == nullptr || currentScript[0] == '\0') {
-        setLuaScript(defaultLuaScript);
-    }    
+    //const char* currentScript = getLuaScript();
+    //if (currentScript == nullptr || currentScript[0] == '\0') {
+    //    setLuaScript(defaultLuaScript);
+    //}    
 }
 
 static void setDefaultIgnitionPins() {
