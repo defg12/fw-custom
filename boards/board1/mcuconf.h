@@ -17,3 +17,6 @@
 
 #undef STM32_SDC_SDIO_IRQ_PRIORITY
 #define STM32_SDC_SDIO_IRQ_PRIORITY         9
+
+#undef STM32_SPI_USE_SPI1
+#define STM32_SPI_USE_SPI1                  TRUE
