@@ -194,7 +194,6 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->launchSmoothRetard = true;
 
     // O2 Heater
-        // O2 Heater
     engineConfiguration->luaOutputPins[0] = Gpio::E6;
     setLuaScript(defaultLuaScript);
     
@@ -247,20 +246,24 @@ static void customBoardDefaultConfiguration() {
     // Analog inputs
     engineConfiguration->clt.adcChannel = EFI_ADC_0;
     engineConfiguration->tps1_1AdcChannel = EFI_ADC_1;
-    engineConfiguration->afr.hwChannel = EFI_ADC_2;
+    //engineConfiguration->oilPressure.hwChannel = EFI_ADC_2;
     engineConfiguration->map.sensor.hwChannel = EFI_ADC_3;
+    //engineConfiguration->auxLinear1.hwChannel = EFI_ADC_9; 
+    //engineConfiguration->auxTempSensor1.adcChannel = EFI_ADC_11;
+    //engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_12;
+    engineConfiguration->afr.hwChannel = EFI_ADC_14;
     engineConfiguration->iat.adcChannel = EFI_ADC_15;
+    engineConfiguration->oilPressure.hwChannel = EFI_ADC_NONE;
     engineConfiguration->tps1_2AdcChannel = EFI_ADC_NONE;
     engineConfiguration->tps2_1AdcChannel = EFI_ADC_NONE;
     engineConfiguration->tps2_2AdcChannel = EFI_ADC_NONE;
     engineConfiguration->throttlePedalPositionAdcChannel = EFI_ADC_NONE;
     engineConfiguration->throttlePedalPositionSecondAdcChannel = EFI_ADC_NONE;
     engineConfiguration->mafAdcChannel = EFI_ADC_NONE;
-    engineConfiguration->oilPressure.hwChannel = EFI_ADC_NONE;
-    engineConfiguration->auxLinear1.hwChannel = EFI_ADC_NONE;
     engineConfiguration->auxTempSensor1.adcChannel = EFI_ADC_NONE;
-    engineConfiguration->auxLinear2.hwChannel = EFI_ADC_NONE;
     engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_NONE;
+    engineConfiguration->auxLinear1.hwChannel = EFI_ADC_NONE
+    engineConfiguration->auxLinear2.hwChannel = EFI_ADC_NONE;
     engineConfiguration->analogInputDividerCoefficient = (4.7f + 6.8f) / 6.8f;
 
     // Analog Wideband calibration (0–5V = 10.0–20.0 AFR)
@@ -292,8 +295,13 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->binarySerialRxPin = Gpio::D6;
 }
 
+static void customBoardResetLua() {
+    setLuaScript(defaultLuaScript);
+}
+
 void setup_custom_board_overrides() {
     custom_board_InitHardware = customBoardInitHardware;
     custom_board_ConfigOverrides = customBoardConfigOverrides;
     custom_board_DefaultConfiguration = customBoardDefaultConfiguration;
+    custom_board_ResetLua = customBoardResetLua;
 }
