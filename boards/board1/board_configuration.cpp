@@ -3,7 +3,7 @@
 #include "ff.h"
 #include "hal.h"
 #include "boost_tables.h"
-#include <cstring>
+#include "settings.h"
 
 static const char defaultLuaScript[] =
 #include "wb_heater.lua"
@@ -196,8 +196,7 @@ static void customBoardDefaultConfiguration() {
     // O2 Heater
         // O2 Heater
     engineConfiguration->luaOutputPins[0] = Gpio::E6;
-    std::strncpy(persistentState.page5.luaScript, defaultLuaScript, sizeof(persistentState.page5.luaScript) - 1);
-    persistentState.page5.luaScript[sizeof(persistentState.page5.luaScript) - 1] = '\0';
+    setLuaScript(defaultLuaScript);
     
     // Enable Boost control (1.8T N75)
     engineConfiguration->isBoostControlEnabled = true;
