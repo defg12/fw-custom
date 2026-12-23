@@ -1,14 +1,14 @@
 ifneq ($(PROJECT_CPU),simulator)
+EFI_STORAGE_MFS = TRUE
+EFI_STORAGE_INT_FLASH = FALSE
 BOARDCPPSRC += \
     $(BOARD_DIR)/board_configuration.cpp \
     $(BOARD_DIR)/board_storage.cpp
-BOARDSRC += \
-    $(CHIBIOS)/os/hal/lib/complex/serial_nor/hal_serial_nor.c \
-    $(CHIBIOS)/os/hal/lib/complex/mfs/hal_mfs.c
 BOARDINC += $(BOARD_DIR)
 DDEFS += -DLED_CRITICAL_ERROR_BRAIN_PIN=Gpio::B2
 DDEFS += -DEFI_STORAGE_MFS=TRUE
 DDEFS += -DEFI_STORAGE_INT_FLASH=FALSE
+DDEFS += -DSNOR_BUS_DRIVER=SNOR_BUS_DRIVER_SPI
 DDEFS += -DEFI_I2C_SUPPORT=FALSE
 DDEFS += -DSKIP_CAN2_INIT=TRUE
 DDEFS += -DEFI_PCA9685=FALSE
