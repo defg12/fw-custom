@@ -266,7 +266,7 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->mafAdcChannel = EFI_ADC_NONE;
     engineConfiguration->auxTempSensor1.adcChannel = EFI_ADC_NONE;
     engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_NONE;
-    engineConfiguration->auxLinear1.hwChannel = EFI_ADC_NONE
+    engineConfiguration->auxLinear1.hwChannel = EFI_ADC_NONE;
     engineConfiguration->auxLinear2.hwChannel = EFI_ADC_NONE;
     engineConfiguration->analogInputDividerCoefficient = (4.7f + 6.8f) / 6.8f;
 
