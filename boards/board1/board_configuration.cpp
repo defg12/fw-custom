@@ -181,10 +181,28 @@ static void customBoardDefaultConfiguration() {
     
     engineConfiguration->useMetricOnInterface = true;
     
-    // Triggers
+    // VAG 1.8T APU Engine Geometry, Firing Order & Sequential Modes
+    engineConfiguration->cylindersCount = 4;
+    engineConfiguration->displacement = 1.781f;
+    engineConfiguration->firingOrder = FO_1_3_4_2;
+    engineConfiguration->injectionMode = IM_SEQUENTIAL;
+    engineConfiguration->ignitionMode = IM_INDIVIDUAL_COILS;
+
+     // Crank (60-2 via MAX9924) & Cam (4-window Bosch Quick Start)
+    engineConfiguration->trigger.type = trigger_type_e::TT_TOOTHED_WHEEL_60_2;
     engineConfiguration->triggerInputPins[0] = Gpio::B5;
     engineConfiguration->camInputs[0] = Gpio::B4;
-    
+    engineConfiguration->vvtMode[0] = VVT_BOSCH_QUICK_START;
+    engineConfiguration->globalTriggerAngleOffset = 78.0f; // Verify with timing light!
+
+    // No Idle Valve (Manual idle via throttle screw + timing stabilization)
+    engineConfiguration->idle.solenoidPin = Gpio::Unassigned;
+    engineConfiguration->idle.solenoidPin2 = Gpio::Unassigned;
+    engineConfiguration->idle.stepperDirectionPin = Gpio::Unassigned;
+    engineConfiguration->idle.stepperStepPin = Gpio::Unassigned;
+    engineConfiguration->stepperEnablePin = Gpio::Unassigned;
+    engineConfiguration->useIdleTimingPidControl = true; // Helps stabilize idle RPM without an IACV
+        
     // Fuel Pump
     engineConfiguration->fuelPumpPin = Gpio::E3;
     engineConfiguration->fuelPumpPinMode = OM_DEFAULT;
@@ -204,7 +222,7 @@ static void customBoardDefaultConfiguration() {
 
     // O2 Heater
     engineConfiguration->luaOutputPins[0] = Gpio::E6;
-    setLuaScript(defaultLuaScript);
+    //setLuaScript(defaultLuaScript);
     
     // Enable Boost control (1.8T N75)
     engineConfiguration->isBoostControlEnabled = true;
