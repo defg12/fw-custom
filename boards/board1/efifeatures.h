@@ -18,7 +18,7 @@
 #undef EFI_STORAGE_SD
 #define EFI_STORAGE_SD TRUE
 
-/* External flash
+// External flash
 #undef EFI_SPI1
 #define EFI_SPI1                    TRUE
 
@@ -27,4 +27,3 @@
 
 #undef EXTERNAL_FLASH_CS_PIN
 #define EXTERNAL_FLASH_CS_PIN       Gpio::A4
-*/
