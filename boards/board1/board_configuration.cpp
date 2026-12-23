@@ -5,6 +5,10 @@
 #include "boost_tables.h"
 #include <cstring>
 
+static const char defaultLuaScript[] =
+#include "wb_heater.lua"
+;
+
 Gpio getCommsLedPin() { return Gpio::Unassigned; }
 Gpio getRunningLedPin() { return Gpio::Unassigned; }
 Gpio getWarningLedPin() { return Gpio::Unassigned; }
@@ -12,10 +16,6 @@ Gpio getErrorLedPin() { return Gpio::Unassigned; }
 
 static uint8_t      g_sdioClkDiv  = 6; // 6 -> 6000 kHz
 // #include "sdio_overrides.inc"
-
-static const char defaultLuaScript[] =
-#include "wb_heater.lua"
-;
 
 static void cmdSetSdDiv(int div) {
     if (div < 0 || div > 255) {
@@ -195,16 +195,15 @@ static void customBoardDefaultConfiguration() {
 
     // O2 Heater
     engineConfiguration->luaOutputPins[0] = Gpio::E6;
-    engineConfiguration->luaOutputPinsMode[0] = OM_DEFAULT;
-    std::strncpy(config->luaScript, defaultLuaScript, sizeof(config->luaScript) - 1);
-    config->luaScript[sizeof(config->luaScript) - 1] = '\0';
+    std::strncpy(persistentState.luaScript.luaScript, defaultLuaScript, sizeof(persistentState.luaScript.luaScript) - 1);
+    persistentState.luaScript.luaScript[sizeof(persistentState.luaScript.luaScript) - 1] = '\0';
     
     // Enable Boost control (1.8T N75)
     engineConfiguration->isBoostControlEnabled = true;
     engineConfiguration->boostControlPin = Gpio::E2;
     engineConfiguration->boostControlPinMode = OM_DEFAULT;
     engineConfiguration->boostPwmFrequency = 25;
-    engineConfiguration->boostType = OPEN_LOOP_BOOST;
+    engineConfiguration->boostType = OPEN_LOOP;
     engineConfiguration->minimumBoostClosedLoopMap = 120;
     engineConfiguration->boostPid.offset = 0;
     engineConfiguration->boostPid.pFactor = 0.5f;
@@ -265,7 +264,7 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->analogInputDividerCoefficient = (4.7f + 6.8f) / 6.8f;
 
     // Analog Wideband calibration (0–5V = 10.0–20.0 AFR)
-    engineConfiguration->enableCanWideband = false;
+    engineConfiguration->enableAemXSeries = false;
     engineConfiguration->afr.v1 = 0.0f;
     engineConfiguration->afr.value1 = 10.0f;
     engineConfiguration->afr.v2 = 5.0f;
