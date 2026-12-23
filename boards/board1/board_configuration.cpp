@@ -184,6 +184,7 @@ static void customBoardDefaultConfiguration() {
     // VAG 1.8T APU Engine Geometry, Firing Order & Sequential Modes
     engineConfiguration->cylindersCount = 4;
     engineConfiguration->displacement = 1.781f;
+    engineConfiguration->injector.flow = 330.0f;
     engineConfiguration->firingOrder = FO_1_3_4_2;
     engineConfiguration->injectionMode = IM_SEQUENTIAL;
     engineConfiguration->ignitionMode = IM_INDIVIDUAL_COILS;
@@ -197,7 +198,6 @@ static void customBoardDefaultConfiguration() {
 
     // No Idle Valve (Manual idle via throttle screw + timing stabilization)
     engineConfiguration->idle.solenoidPin = Gpio::Unassigned;
-    engineConfiguration->idle.solenoidPin2 = Gpio::Unassigned;
     engineConfiguration->idle.stepperDirectionPin = Gpio::Unassigned;
     engineConfiguration->idle.stepperStepPin = Gpio::Unassigned;
     engineConfiguration->stepperEnablePin = Gpio::Unassigned;
@@ -322,13 +322,8 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->binarySerialRxPin = Gpio::D6;
 }
 
-static void customBoardResetLua() {
-    setLuaScript(defaultLuaScript);
-}
-
 void setup_custom_board_overrides() {
     custom_board_InitHardware = customBoardInitHardware;
     custom_board_ConfigOverrides = customBoardConfigOverrides;
     custom_board_DefaultConfiguration = customBoardDefaultConfiguration;
-    custom_board_ResetLua = customBoardResetLua;
 }
