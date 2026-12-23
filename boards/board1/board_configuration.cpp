@@ -3,6 +3,7 @@
 #include "ff.h"
 #include "hal.h"
 #include "boost_tables.h"
+#include <cstring>
 
 Gpio getCommsLedPin() { return Gpio::Unassigned; }
 Gpio getRunningLedPin() { return Gpio::Unassigned; }
