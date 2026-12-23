@@ -2,6 +2,7 @@
 #include "board_overrides.h"
 #include "ff.h"
 #include "hal.h"
+#include "boost_tables.h"
 
 Gpio getCommsLedPin() { return Gpio::Unassigned; }
 Gpio getRunningLedPin() { return Gpio::Unassigned; }
@@ -169,73 +170,84 @@ static void customBoardDefaultConfiguration() {
     setDefaultInjectorPins();
     
     engineConfiguration->useMetricOnInterface = true;
+    
     // Triggers
     engineConfiguration->triggerInputPins[0] = Gpio::B5;
     engineConfiguration->camInputs[0] = Gpio::B4;
+    
     // Fuel Pump
     engineConfiguration->fuelPumpPin = Gpio::E3;
     engineConfiguration->fuelPumpPinMode = OM_DEFAULT;
     engineConfiguration->startUpFuelPumpDuration = 3.0f;
+    
     // Launch activation switch input pin
-    engineConfiguration->launchActivatePin = Gpio::e0;
+    engineConfiguration->launchActivatePin = Gpio::E0;
     engineConfiguration->launchActivatePinMode = PI_DEFAULT;
     engineConfiguration->launchControlEnabled = true;
-    ngineConfiguration->launchRpm = 3500;
+    engineConfiguration->launchRpm = 3500;
     engineConfiguration->launchActivationMode = SWITCH_INPUT_LAUNCH;
-    ngineConfiguration->launchRpmWindow = 500;
+    engineConfiguration->launchRpmWindow = 500;
     engineConfiguration->launchSparkCutEnable = true;
     engineConfiguration->launchFuelCutEnable = false;
     engineConfiguration->launchTimingRetard = 10;
     engineConfiguration->launchSmoothRetard = true;
-    // O2 Heater 
+
+    // O2 Heater
     engineConfiguration->luaOutputPins[0] = Gpio::E6;
     engineConfiguration->luaOutputPinsMode[0] = OM_DEFAULT;
     std::strncpy(config->luaScript, defaultLuaScript, sizeof(config->luaScript) - 1);
     config->luaScript[sizeof(config->luaScript) - 1] = '\0';
-    // Enable Boost control
+    
+    // Enable Boost control (1.8T N75)
+    engineConfiguration->isBoostControlEnabled = true;
+    engineConfiguration->boostControlPin = Gpio::E2;
+    engineConfiguration->boostControlPinMode = OM_DEFAULT;
+    engineConfiguration->boostPwmFrequency = 25;
     engineConfiguration->boostType = OPEN_LOOP_BOOST;
-    engineConfiguration->minimumBoostClosedLoopMap = 110;
+    engineConfiguration->minimumBoostClosedLoopMap = 120;
     engineConfiguration->boostPid.offset = 0;
     engineConfiguration->boostPid.pFactor = 0.5f;
     engineConfiguration->boostPid.iFactor = 0.3f;
     engineConfiguration->boostPid.dFactor = 0.0f;
-    engineConfiguration->boostPid.minValue = -20;
-    engineConfiguration->boostPid.maxValue = 20;
+    engineConfiguration->boostPid.minValue = -15;
+    engineConfiguration->boostPid.maxValue = 15;
     for (int i = 0; i < BOOST_RPM_COUNT; i++) {
-        config->boostRpmBins[i] = DEFAULT_BOOST_RPMS[i]; //
+        config->boostRpmBins[i] = DEFAULT_BOOST_RPMS[i];
     }
     for (int i = 0; i < BOOST_LOAD_COUNT; i++) {
-        config->boostOpenLoopLoadBins[i] = DEFAULT_BOOST_LOADS[i]; //
-        config->boostClosedLoopLoadBins[i] = DEFAULT_BOOST_LOADS[i]; //
+        config->boostOpenLoopLoadBins[i] = DEFAULT_BOOST_LOADS[i];
+        config->boostClosedLoopLoadBins[i] = DEFAULT_BOOST_LOADS[i];
     }
-    for (int loadIdx = 0; loadIdx < BOOST_LOAD_COUNT; loadIdx++) { //
-        for (int rpmIdx = 0; rpmIdx < BOOST_RPM_COUNT; rpmIdx++) { //
-            config->boostTableOpenLoop[loadIdx][rpmIdx] = DEFAULT_BOOST_OPEN_LOOP[loadIdx][rpmIdx]; //
-            config->boostTableClosedLoop[loadIdx][rpmIdx] = DEFAULT_BOOST_CLOSED_LOOP[loadIdx][rpmIdx]; //
+    for (int loadIdx = 0; loadIdx < BOOST_LOAD_COUNT; loadIdx++) {
+        for (int rpmIdx = 0; rpmIdx < BOOST_RPM_COUNT; rpmIdx++) {
+            config->boostTableOpenLoop[loadIdx][rpmIdx] = DEFAULT_BOOST_OPEN_LOOP[loadIdx][rpmIdx];
+            config->boostTableClosedLoop[loadIdx][rpmIdx] = DEFAULT_BOOST_CLOSED_LOOP[loadIdx][rpmIdx];
         }
     }
+    
     // SPI
     engineConfiguration->is_enabled_spi_1 = false;
     engineConfiguration->spi1mosiPin = Gpio::Unassigned;
     engineConfiguration->spi1misoPin = Gpio::Unassigned;
     engineConfiguration->spi1sckPin  = Gpio::Unassigned;
-
     engineConfiguration->is_enabled_spi_2 = false;
     engineConfiguration->spi2mosiPin = Gpio::Unassigned;
     engineConfiguration->spi2misoPin = Gpio::Unassigned;
     engineConfiguration->spi2sckPin  = Gpio::Unassigned;
-
     engineConfiguration->is_enabled_spi_3 = false;
     engineConfiguration->spi3mosiPin = Gpio::Unassigned;
     engineConfiguration->spi3misoPin = Gpio::Unassigned;
     engineConfiguration->spi3sckPin  = Gpio::Unassigned;
+    
     // SD Card
     engineConfiguration->isSdCardEnabled = true;
     engineConfiguration->sdCardCsPin = Gpio::Unassigned;
     engineConfiguration->sdCardSpiDevice = SPI_NONE;
+    
     // Analog inputs
     engineConfiguration->clt.adcChannel = EFI_ADC_0;
     engineConfiguration->tps1_1AdcChannel = EFI_ADC_1;
+    engineConfiguration->afr.hwChannel = EFI_ADC_2;
     engineConfiguration->map.sensor.hwChannel = EFI_ADC_3;
     engineConfiguration->iat.adcChannel = EFI_ADC_15;
     engineConfiguration->tps1_2AdcChannel = EFI_ADC_NONE;
@@ -250,6 +262,14 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->auxLinear2.hwChannel = EFI_ADC_NONE;
     engineConfiguration->auxTempSensor2.adcChannel = EFI_ADC_NONE;
     engineConfiguration->analogInputDividerCoefficient = (4.7f + 6.8f) / 6.8f;
+
+    // Analog Wideband calibration (0–5V = 10.0–20.0 AFR)
+    engineConfiguration->enableCanWideband = false;
+    engineConfiguration->afr.v1 = 0.0f;
+    engineConfiguration->afr.value1 = 10.0f;
+    engineConfiguration->afr.v2 = 5.0f;
+    engineConfiguration->afr.value2 = 20.0f;
+    
     // ETB
     for (size_t i = 0; i < efi::size(engineConfiguration->etbIo); i++) {
         engineConfiguration->etbIo[i].directionPin1 = Gpio::Unassigned;
@@ -257,16 +277,16 @@ static void customBoardDefaultConfiguration() {
         engineConfiguration->etbIo[i].controlPin = Gpio::Unassigned;
         engineConfiguration->etbIo[i].disablePin = Gpio::Unassigned;
     }
+    
     // CAN
     engineConfiguration->canRxPin = Gpio::D0;
     engineConfiguration->canTxPin = Gpio::D1;
-    //engineConfiguration->canRxPin = Gpio::Unassigned;
-    //engineConfiguration->canTxPin = Gpio::Unassigned;
     engineConfiguration->can2RxPin = Gpio::Unassigned;
     engineConfiguration->can2TxPin = Gpio::Unassigned;
     engineConfiguration->canWriteEnabled = false;
     engineConfiguration->canReadEnabled = false;
     engineConfiguration->canNbcType = CAN_BUS_NBC_NONE;
+    
     // Serial
     engineConfiguration->binarySerialTxPin = Gpio::D5;
     engineConfiguration->binarySerialRxPin = Gpio::D6;
