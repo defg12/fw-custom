@@ -143,7 +143,11 @@ static void customBoardConfigOverrides() {
     engineConfiguration->vbattAdcChannel = EFI_ADC_8; // PB0
     engineConfiguration->clt.config.bias_resistor = 2400;
     engineConfiguration->iat.config.bias_resistor = 2400;
-    
+    // Only load compiled wb_heater.lua if the Lua script buffer is currently empty
+    const char* currentScript = getLuaScript();
+    if (currentScript == nullptr || currentScript[0] == '\0') {
+        setLuaScript(defaultLuaScript);
+    }    
 }
 
 static void setDefaultIgnitionPins() {
