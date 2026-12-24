@@ -7,6 +7,7 @@ BOARDCPPSRC += \
 include $(PROJECT_DIR)/hw_layer/ports/stm32/use_higher_level_flash_api.mk
 include $(PROJECT_DIR)/hw_layer/drivers/flash/w25q/w25q_single_spi.mk
 BOARDINC += $(BOARD_DIR)
+DDEFS += -DSNOR_SPI_WORKAROUND_CACHE=TRUE
 DDEFS += -DLED_CRITICAL_ERROR_BRAIN_PIN=Gpio::B2
 DDEFS += -DEFI_STORAGE_MFS=TRUE
 DDEFS += -DEFI_STORAGE_INT_FLASH=FALSE
