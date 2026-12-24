@@ -20,8 +20,12 @@
 #define EFI_FLASH_SPI_MOSI		Gpio::A7
 #define EFI_FLASH_SDPID			SPID1
 
-static NO_CACHE SNORDriver snor1;
-static NO_CACHE snor_nocache_buffer_t snor1buf;
+//static NO_CACHE SNORDriver snor1;
+//static NO_CACHE snor_nocache_buffer_t snor1buf;
+/* Place SNOR state & DMA buffer in standard SRAM1 (.ram0) because STM32F407 DMA2 cannot access CCM RAM */
+static __attribute__((section(".ram0"))) SNORDriver snor1;
+static __attribute__((section(".ram0"))) snor_nocache_buffer_t snor1buf;
+
 
 /*
  * SPI1 is clocked from APB2 (84 MHz on STM32F4).
@@ -86,7 +90,13 @@ bool boardInitMfs()
 
 	snorObjectInit(&snor1, &snor1buf);
 	snorStart(&snor1, &W25FlashConfig);
-
+	
+    const flash_descriptor_t *desc = snorGetDescriptor(&snor1);
+	if ((desc == nullptr) || (desc->sectors_count == 0U)) {
+		efiPrintf("W25Q init failed! JEDEC ID: 0x%02x 0x%02x 0x%02x",
+			snor1buf.buf[0], snor1buf.buf[1], snor1buf.buf[2]);
+		return false;
+	}
 	return true;
 }
 
