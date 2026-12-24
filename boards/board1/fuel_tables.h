@@ -3,10 +3,7 @@
 #include "pch.h"
 
 static void setDefaultFuelTables() {
-    // 1. Injector flow (330cc @ 3.0 bar) & 2x8 Voltage/Pressure Dead-Time Table
-    engineConfiguration->injector.flow = 330.0f;
-    engineConfiguration->fuelReferencePressure = 300.0f;
-
+   
     static const float defaultBattBins[VBAT_INJECTOR_CURVE_SIZE] = {
         8.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f
     };
@@ -27,11 +24,7 @@ static void setDefaultFuelTables() {
             engineConfiguration->injector.battLagCorrTable[p][v] = defaultBattLagTable[p][v];
         }
     }
-
-    // 2. TPS Acceleration Enrichment settings & 8x8 From->To table (ms)
-    engineConfiguration->tpsAccelLength = 4;
-    engineConfiguration->tpsAccelEnrichmentThreshold = 2.0f;
-
+    
     static const uint8_t defaultTpsBins[TPS_TPS_ACCEL_TABLE] = {
         0, 5, 10, 20, 35, 50, 75, 100
     };
@@ -55,20 +48,23 @@ static void setDefaultFuelTables() {
         }
     }
 
-    // 3. Overboost protection at 250 kPa
-    engineConfiguration->mapErrorDetectionTooHigh = 250.0f;
-
-    // 4. 16 RPM bins x 15 Load (kPa) bins up to 235 kPa (1.35 bar)
+    // 4. Shared 16 RPM bins
     static const uint16_t defaultFuelRpms[FUEL_RPM_COUNT] = {
         700, 950, 1200, 1500, 1800, 2200, 2600, 3000,
         3400, 3800, 4200, 4600, 5000, 5600, 6200, 6800
     };
-    static const uint16_t defaultFuelLoads[FUEL_LOAD_COUNT] = {
+
+    for (int i = 0; i < FUEL_RPM_COUNT; i++) {
+        config->veRpmBins[i] = defaultFuelRpms[i];
+        config->lambdaRpmBins[i] = defaultFuelRpms[i];
+    }
+
+    // 5. 15x16 Base VE table (%) for VAG 1.8T 20V (25 kPa -> 235 kPa)
+    static const uint16_t defaultVeLoads[FUEL_LOAD_COUNT] = {
         25, 30, 40, 50, 60, 70, 85, 100,
         115, 130, 150, 175, 200, 220, 235
     };
 
-    // 15x16 Base VE table (%) for VAG 1.8T 20V (30 kPa idle -> 235 kPa boost)
     static const uint8_t defaultVe[FUEL_LOAD_COUNT][FUEL_RPM_COUNT] = {
         { 45, 46, 48, 49, 51, 52, 54, 56, 58, 59, 60, 61, 61, 60, 59, 58 }, // 25 kPa
         { 47, 48, 50, 52, 53, 55, 57, 58, 60, 61, 62, 63, 63, 62, 61, 60 }, // 30 kPa (Idle)
@@ -87,27 +83,43 @@ static void setDefaultFuelTables() {
         { 74, 77, 80, 83, 86, 89, 92, 94, 97, 98, 99, 99, 99, 98, 96, 94 }  // 235 kPa
     };
 
-    for (int i = 0; i < FUEL_RPM_COUNT; i++) {
-        config->veRpmBins[i] = defaultFuelRpms[i];
-        config->lambdaRpmBins[i] = defaultFuelRpms[i];
-    }
     for (int loadIdx = 0; loadIdx < FUEL_LOAD_COUNT; loadIdx++) {
-        config->veLoadBins[loadIdx] = defaultFuelLoads[loadIdx];
-        config->lambdaLoadBins[loadIdx] = defaultFuelLoads[loadIdx];
+        config->veLoadBins[loadIdx] = defaultVeLoads[loadIdx];
         for (int rpmIdx = 0; rpmIdx < FUEL_RPM_COUNT; rpmIdx++) {
             config->veTable[loadIdx][rpmIdx] = defaultVe[loadIdx][rpmIdx];
+        }
+    }
 
-            // Target Lambda (98 RON safe for 1.2 bar)
-            float load = (float)defaultFuelLoads[loadIdx];
-            float targetLambda = 1.00f;
-            if (load >= 235.0f)      targetLambda = 0.76f; // ~11.2 AFR
-            else if (load >= 220.0f) targetLambda = 0.77f; // ~11.3 AFR
-            else if (load >= 200.0f) targetLambda = 0.78f; // ~11.5 AFR
-            else if (load >= 175.0f) targetLambda = 0.80f; // ~11.8 AFR
-            else if (load >= 150.0f) targetLambda = 0.82f; // ~12.1 AFR
-            else if (load >= 115.0f) targetLambda = 0.86f; // ~12.6 AFR
-            else if (load >= 100.0f) targetLambda = 0.90f; // ~13.2 AFR
-            config->lambdaTable[loadIdx][rpmIdx] = targetLambda;
+    // 6. 16x16 Target Lambda table
+    static constexpr size_t LAMBDA_LOAD_COUNT = efi::size(config->lambdaLoadBins);
+    static const uint16_t defaultLambdaLoads[16] = {
+        20, 25, 30, 40, 50, 60, 70, 85,
+        100, 115, 130, 150, 175, 200, 220, 235
+    };
+
+    static const float defaultLambda[16][16] = {
+        { 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f }, // 20 kPa (Bottom in TS)
+        { 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f }, // 25 kPa
+        { 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f }, // 30 kPa
+        { 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f }, // 40 kPa
+        { 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f }, // 50 kPa
+        { 0.952f, 0.952f, 0.952f, 0.952f, 0.952f, 0.952f, 0.952f, 0.952f, 0.952f, 0.952f, 0.952f, 0.952f, 0.952f, 0.952f, 0.952f, 0.952f }, // 60 kPa
+        { 0.918f, 0.918f, 0.918f, 0.918f, 0.918f, 0.918f, 0.918f, 0.918f, 0.918f, 0.918f, 0.918f, 0.918f, 0.918f, 0.918f, 0.918f, 0.918f }, // 70 kPa
+        { 0.898f, 0.898f, 0.898f, 0.898f, 0.898f, 0.898f, 0.898f, 0.898f, 0.898f, 0.898f, 0.898f, 0.898f, 0.898f, 0.898f, 0.898f, 0.898f }, // 85 kPa
+        { 0.891f, 0.891f, 0.891f, 0.891f, 0.891f, 0.891f, 0.891f, 0.891f, 0.891f, 0.891f, 0.891f, 0.891f, 0.891f, 0.891f, 0.891f, 0.891f }, // 100 kPa
+        { 0.878f, 0.878f, 0.878f, 0.878f, 0.878f, 0.878f, 0.878f, 0.878f, 0.878f, 0.878f, 0.878f, 0.878f, 0.878f, 0.878f, 0.878f, 0.878f }, // 115 kPa
+        { 0.857f, 0.857f, 0.857f, 0.857f, 0.857f, 0.857f, 0.857f, 0.857f, 0.857f, 0.857f, 0.857f, 0.857f, 0.857f, 0.857f, 0.857f, 0.857f }, // 130 kPa
+        { 0.837f, 0.837f, 0.837f, 0.837f, 0.837f, 0.837f, 0.837f, 0.837f, 0.837f, 0.837f, 0.837f, 0.837f, 0.837f, 0.837f, 0.837f, 0.837f }, // 150 kPa
+        { 0.803f, 0.803f, 0.803f, 0.803f, 0.803f, 0.803f, 0.803f, 0.803f, 0.803f, 0.803f, 0.803f, 0.803f, 0.803f, 0.803f, 0.803f, 0.803f }, // 175 kPa
+        { 0.769f, 0.769f, 0.769f, 0.769f, 0.769f, 0.769f, 0.769f, 0.769f, 0.769f, 0.769f, 0.769f, 0.769f, 0.769f, 0.769f, 0.769f, 0.769f }, // 200 kPa
+        { 0.748f, 0.748f, 0.748f, 0.748f, 0.748f, 0.748f, 0.748f, 0.748f, 0.748f, 0.748f, 0.748f, 0.748f, 0.748f, 0.748f, 0.748f, 0.748f }, // 220 kPa
+        { 0.728f, 0.728f, 0.728f, 0.728f, 0.728f, 0.728f, 0.728f, 0.728f, 0.728f, 0.728f, 0.728f, 0.728f, 0.728f, 0.728f, 0.728f, 0.728f }  // 235 kPa (Top in TS)
+    };
+
+    for (size_t loadIdx = 0; loadIdx < LAMBDA_LOAD_COUNT; loadIdx++) {
+        config->lambdaLoadBins[loadIdx] = defaultLambdaLoads[loadIdx];
+        for (size_t rpmIdx = 0; rpmIdx < efi::size(config->lambdaRpmBins); rpmIdx++) {
+            config->lambdaTable[loadIdx][rpmIdx] = defaultLambda[loadIdx][rpmIdx];
         }
     }
 }
