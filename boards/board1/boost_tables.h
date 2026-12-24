@@ -1,38 +1,61 @@
 #pragma once
+
 #include "pch.h"
 
-// X-Axis: Engine Speed (RPM)
-static constexpr uint16_t DEFAULT_BOOST_RPMS[BOOST_RPM_COUNT] = {
-    1500, 2200, 3000, 3800, 4600, 5400, 6200, 7000
-};
+static void setDefaultBoostTables() {
+    engineConfiguration->isBoostControlEnabled = true;
+    engineConfiguration->boostControlPin = Gpio::E2;
+    engineConfiguration->boostControlPinMode = OM_DEFAULT;
+    engineConfiguration->boostPwmFrequency = 25;
+    engineConfiguration->boostType = OPEN_LOOP;
+    engineConfiguration->minimumBoostClosedLoopMap = 120;
+    engineConfiguration->boostPid.offset = 0;
+    engineConfiguration->boostPid.pFactor = 0.5f;
+    engineConfiguration->boostPid.iFactor = 0.3f;
+    engineConfiguration->boostPid.dFactor = 0.0f;
+    engineConfiguration->boostPid.minValue = -15;
+    engineConfiguration->boostPid.maxValue = 15;
 
-// Y-Axis: Throttle Position (%)
-static constexpr uint8_t DEFAULT_BOOST_LOADS[BOOST_LOAD_COUNT] = {
-    0, 15, 30, 45, 60, 75, 90, 100
-};
+    static constexpr uint16_t defaultBoostRpms[BOOST_RPM_COUNT] = {
+        1500, 2200, 2800, 3400, 4000, 4800, 5600, 6500
+    };
+    static constexpr uint8_t defaultBoostLoads[BOOST_LOAD_COUNT] = {
+        0, 15, 25, 40, 55, 70, 85, 100
+    };
 
-// Open-Loop Base Duty Cycle Table (Units: 0 - 100% Solenoid Duty)
-static constexpr uint8_t DEFAULT_BOOST_OPEN_LOOP[BOOST_LOAD_COUNT][BOOST_RPM_COUNT] = {
-    // 1500, 2200, 3000, 3800, 4600, 5400, 6200, 7000 RPM
-    {   0,    0,    0,    0,    0,    0,    0,    0 }, // 0% TPS
-    {   0,    0,    0,    0,    0,    0,    0,    0 }, // 15% TPS
-    {   0,    0,   10,   10,   10,   10,   10,   10 }, // 30% TPS
-    {   0,   15,   20,   20,   20,   20,   20,   20 }, // 45% TPS
-    {   0,   20,   30,   30,   30,   30,   30,   30 }, // 60% TPS
-    {   0,   25,   35,   35,   35,   35,   35,   35 }, // 75% TPS
-    {   0,   30,   40,   45,   45,   45,   45,   45 }, // 90% TPS
-    {   0,   35,   45,   50,   50,   50,   50,   50 }, // 100% TPS
-};
+    // Conservative N75 duty (%) starting map toward ~1.2 bar
+    static constexpr uint8_t defaultBoostOpenLoop[BOOST_LOAD_COUNT][BOOST_RPM_COUNT] = {
+        {  0,  0,  0,  0,  0,  0,  0,  0 }, // 0% TPS
+        {  0,  0,  0,  0,  0,  0,  0,  0 }, // 15% TPS
+        {  0,  0,  0,  0,  0,  0,  0,  0 }, // 25% TPS
+        {  0,  0, 10, 10,  8,  5,  0,  0 }, // 40% TPS
+        {  0, 15, 30, 28, 25, 22, 18, 15 }, // 55% TPS
+        {  0, 30, 48, 46, 44, 40, 36, 30 }, // 70% TPS
+        {  0, 40, 60, 58, 55, 52, 48, 42 }, // 85% TPS
+        {  0, 45, 68, 65, 62, 60, 56, 50 }  // 100% TPS (WOT)
+    };
 
-// Closed-Loop Target Boost Table (Units: kPa Absolute Pressure; 100 kPa = 0 bar)
-static constexpr float DEFAULT_BOOST_CLOSED_LOOP[BOOST_LOAD_COUNT][BOOST_RPM_COUNT] = {
-    // 1500, 2200, 3000, 3800, 4600, 5400, 6200, 7000 RPM
-    { 100,  100,  100,  100,  100,  100,  100,  100 }, // 0% TPS (Atmospheric)
-    { 100,  100,  100,  100,  100,  100,  100,  100 }, // 15% TPS
-    { 100,  110,  115,  115,  115,  115,  115,  115 }, // 30% TPS (~0.15 bar)
-    { 100,  120,  130,  130,  130,  130,  130,  130 }, // 45% TPS (~0.30 bar)
-    { 100,  130,  145,  145,  145,  145,  145,  145 }, // 60% TPS (~0.45 bar)
-    { 100,  140,  160,  160,  160,  160,  160,  160 }, // 75% TPS (~0.60 bar)
-    { 100,  150,  170,  170,  170,  170,  170,  170 }, // 90% TPS (~0.70 bar)
-    { 100,  150,  180,  180,  180,  180,  180,  180 }, // 100% TPS (~0.80 bar)
-};
+    // Target MAP (kPa) if switched to CLOSED_LOOP later
+    static constexpr uint8_t defaultBoostClosedLoop[BOOST_LOAD_COUNT][BOOST_RPM_COUNT] = {
+        { 100, 100, 100, 100, 100, 100, 100, 100 },
+        { 100, 100, 100, 100, 100, 100, 100, 100 },
+        { 100, 100, 110, 110, 110, 110, 100, 100 },
+        { 100, 110, 130, 130, 130, 125, 120, 115 },
+        { 100, 125, 155, 155, 155, 150, 145, 140 },
+        { 100, 140, 180, 180, 180, 175, 165, 155 },
+        { 100, 155, 205, 205, 200, 195, 185, 175 },
+        { 100, 165, 220, 220, 220, 215, 205, 195 }
+    };
+
+    for (int i = 0; i < BOOST_RPM_COUNT; i++) {
+        config->boostRpmBins[i] = defaultBoostRpms[i];
+    }
+    for (int loadIdx = 0; loadIdx < BOOST_LOAD_COUNT; loadIdx++) {
+        config->boostOpenLoopLoadBins[loadIdx] = defaultBoostLoads[loadIdx];
+        config->boostClosedLoopLoadBins[loadIdx] = defaultBoostLoads[loadIdx];
+        for (int rpmIdx = 0; rpmIdx < BOOST_RPM_COUNT; rpmIdx++) {
+            config->boostTableOpenLoop[loadIdx][rpmIdx] = defaultBoostOpenLoop[loadIdx][rpmIdx];
+            config->boostTableClosedLoop[loadIdx][rpmIdx] = defaultBoostClosedLoop[loadIdx][rpmIdx];
+        }
+    }
+}
