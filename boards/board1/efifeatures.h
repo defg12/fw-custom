@@ -16,7 +16,7 @@
 #define EFI_SPI_SD FALSE
 
 #undef EFI_STORAGE_SD
-#define EFI_STORAGE_SD TRUE
+#define EFI_STORAGE_SD FALSE
 
 // External flash
 #undef EFI_SPI1
