@@ -91,12 +91,12 @@ bool boardInitMfs()
 	snorObjectInit(&snor1, &snor1buf);
 	snorStart(&snor1, &W25FlashConfig);
 	
-    const flash_descriptor_t *desc = snorGetDescriptor(&snor1);
-	if ((desc == nullptr) || (desc->sectors_count == 0U)) {
+    if (snor_descriptor.sectors_count == 0U) {
 		efiPrintf("W25Q init failed! JEDEC ID: 0x%02x 0x%02x 0x%02x",
 			snor1buf.buf[0], snor1buf.buf[1], snor1buf.buf[2]);
 		return false;
 	}
+	
 	return true;
 }
 
