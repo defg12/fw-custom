@@ -3,7 +3,32 @@
 #include "pch.h"
 
 static void setDefaultFuelTables() {
-    // 1. TPS Acceleration Enrichment settings & 8x8 From->To table (ms)
+    // 1. Injector flow (330cc @ 3.0 bar) & 2x8 Voltage/Pressure Dead-Time Table
+    engineConfiguration->injector.flow = 330.0f;
+    engineConfiguration->fuelReferencePressure = 300.0f;
+
+    static const float defaultBattBins[VBAT_INJECTOR_CURVE_SIZE] = {
+        8.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f
+    };
+    static const float defaultPressBins[2] = {
+        200.0f, 400.0f
+    };
+    static const float defaultBattLagTable[2][VBAT_INJECTOR_CURVE_SIZE] = {
+        { 2.70f, 1.92f, 1.60f, 1.37f, 1.20f, 1.09f, 1.00f, 0.92f }, // 200 kPa (2 bar - bottom row in TS)
+        { 3.00f, 2.18f, 1.84f, 1.59f, 1.40f, 1.27f, 1.16f, 1.08f }  // 400 kPa (4 bar - top row in TS)
+    };
+
+    for (int v = 0; v < VBAT_INJECTOR_CURVE_SIZE; v++) {
+        engineConfiguration->injector.battLagCorrBins[v] = defaultBattBins[v];
+    }
+    for (int p = 0; p < 2; p++) {
+        engineConfiguration->injector.battLagCorrPressBins[p] = defaultPressBins[p];
+        for (int v = 0; v < VBAT_INJECTOR_CURVE_SIZE; v++) {
+            engineConfiguration->injector.battLagCorrTable[p][v] = defaultBattLagTable[p][v];
+        }
+    }
+
+    // 2. TPS Acceleration Enrichment settings & 8x8 From->To table (ms)
     engineConfiguration->tpsAccelLength = 4;
     engineConfiguration->tpsAccelEnrichmentThreshold = 2.0f;
 
@@ -30,10 +55,10 @@ static void setDefaultFuelTables() {
         }
     }
 
-    // 2. Overboost protection at 250 kPa
+    // 3. Overboost protection at 250 kPa
     engineConfiguration->mapErrorDetectionTooHigh = 250.0f;
 
-    // 3. 16 RPM bins x 15 Load (kPa) bins up to 235 kPa (1.35 bar)
+    // 4. 16 RPM bins x 15 Load (kPa) bins up to 235 kPa (1.35 bar)
     static const uint16_t defaultFuelRpms[FUEL_RPM_COUNT] = {
         700, 950, 1200, 1500, 1800, 2200, 2600, 3000,
         3400, 3800, 4200, 4600, 5000, 5600, 6200, 6800
