@@ -12,6 +12,7 @@ include $(PROJECT_DIR)/hw_layer/ports/stm32/use_higher_level_flash_api.mk
 include $(PROJECT_DIR)/hw_layer/drivers/flash/w25q/w25q_single_spi.mk
 
 # Storage & SPI1 external flash flags
+USE_OPT += -DPERSISTENT_LOCATION=
 USE_OPT += -DEFI_STORAGE_MFS=TRUE
 USE_OPT += -DEFI_STORAGE_INT_FLASH=FALSE
 USE_OPT += -DEFI_STORAGE_SD=FALSE
