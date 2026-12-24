@@ -3,11 +3,13 @@
 #include "ff.h"
 #include "hal.h"
 #include "boost_tables.h"
+#include "fuel_tables.h"
+#include "ignition_tables.h"
 //#include "settings.h"
 
-//static const char defaultLuaScript[] =
-//#include "wb_heater.lua"
-//;
+static const char defaultLuaScript[] =
+#include "wb_heater.lua"
+;
 
 Gpio getCommsLedPin() { return Gpio::Unassigned; }
 Gpio getRunningLedPin() { return Gpio::Unassigned; }
@@ -181,6 +183,9 @@ static void setDefaultInjectorPins() {
 static void customBoardDefaultConfiguration() {
     setDefaultIgnitionPins();
     setDefaultInjectorPins();
+    setDefaultFuelTables();
+    setDefaultIgnitionTables();
+    setDefaultBoostTables();
     
     engineConfiguration->useMetricOnInterface = true;
     
@@ -210,6 +215,13 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->fuelPumpPin = Gpio::E3;
     engineConfiguration->fuelPumpPinMode = OM_DEFAULT;
     engineConfiguration->startUpFuelPumpDuration = 3.0f;
+
+    // Radiator Cooling Fan Relay
+    engineConfiguration->fanPin = Gpio::B15; 
+    engineConfiguration->fanPinMode = OM_DEFAULT;
+    engineConfiguration->fanOnTemperature = 90;
+    engineConfiguration->fanOffTemperature = 85;
+    engineConfiguration->disableFanWhenStopped = false; // Keep running briefly after key-off/stall if desired
     
     // Launch activation switch input pin
     engineConfiguration->launchActivatePin = Gpio::E0;
@@ -225,7 +237,7 @@ static void customBoardDefaultConfiguration() {
 
     // O2 Heater
     engineConfiguration->luaOutputPins[0] = Gpio::E6;
-    //setLuaScript(defaultLuaScript);
+    setLuaScript(defaultLuaScript);
     
     // Enable Boost control (1.8T N75)
     engineConfiguration->isBoostControlEnabled = true;
@@ -240,19 +252,6 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->boostPid.dFactor = 0.0f;
     engineConfiguration->boostPid.minValue = -15;
     engineConfiguration->boostPid.maxValue = 15;
-    for (int i = 0; i < BOOST_RPM_COUNT; i++) {
-        config->boostRpmBins[i] = DEFAULT_BOOST_RPMS[i];
-    }
-    for (int i = 0; i < BOOST_LOAD_COUNT; i++) {
-        config->boostOpenLoopLoadBins[i] = DEFAULT_BOOST_LOADS[i];
-        config->boostClosedLoopLoadBins[i] = DEFAULT_BOOST_LOADS[i];
-    }
-    for (int loadIdx = 0; loadIdx < BOOST_LOAD_COUNT; loadIdx++) {
-        for (int rpmIdx = 0; rpmIdx < BOOST_RPM_COUNT; rpmIdx++) {
-            config->boostTableOpenLoop[loadIdx][rpmIdx] = DEFAULT_BOOST_OPEN_LOOP[loadIdx][rpmIdx];
-            config->boostTableClosedLoop[loadIdx][rpmIdx] = DEFAULT_BOOST_CLOSED_LOOP[loadIdx][rpmIdx];
-        }
-    }
     
     // SPI
     engineConfiguration->is_enabled_spi_1 = false;
@@ -329,4 +328,5 @@ void setup_custom_board_overrides() {
     custom_board_InitHardware = customBoardInitHardware;
     custom_board_ConfigOverrides = customBoardConfigOverrides;
     custom_board_DefaultConfiguration = customBoardDefaultConfiguration;
+    
 }
