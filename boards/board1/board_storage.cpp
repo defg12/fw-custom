@@ -38,15 +38,15 @@ static const SPIConfig W25SpiCfg = {
 #endif
 	.ssport = EFI_FLASH_SPI_CS_GPIO,
 	.sspad = EFI_FLASH_SPI_CS_PIN,
-	/*.cr1 =
+	.cr1 =
 		SPI_CR1_8BIT_MODE |
 		SPI_CR1_BR_0 |
 		0,
 	.cr2 =
 		SPI_CR2_8BIT_MODE |
-		0,*/
-    .cr1 = SPI_CR1_BR_1 | SPI_CR1_BR_0, // 84 MHz / 16 = 5.25 MHz (8-bit default on STM32F4)
-	.cr2 = 0,
+		0,
+    //.cr1 = SPI_CR1_BR_1 | SPI_CR1_BR_0, // 84 MHz / 16 = 5.25 MHz (8-bit default on STM32F4)
+	//.cr2 = 0,
 };
 
 static const SNORConfig W25FlashConfig = {
