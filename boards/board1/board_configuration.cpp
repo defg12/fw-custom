@@ -198,7 +198,7 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->ignitionMode = IM_INDIVIDUAL_COILS;
     engineConfiguration->fuelReferencePressure = 300.0f;
     engineConfiguration->mapErrorDetectionTooHigh = 250.0f;
-    engineConfiguration->tpsAccelLength = 4;
+    //engineConfiguration->tpsAccelLength = 4;
     engineConfiguration->tpsAccelEnrichmentThreshold = 2.0f;
     
      // Crank (60-2 via MAX9924) & Cam (4-window Bosch Quick Start)
@@ -225,7 +225,7 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->fanPinMode = OM_DEFAULT;
     engineConfiguration->fanOnTemperature = 90;
     engineConfiguration->fanOffTemperature = 85;
-    engineConfiguration->disableFanWhenStopped = false; // Keep running briefly after key-off/stall if desired
+    engineConfiguration->disableFan1WhenStopped = false; // Keep running briefly after key-off/stall if desired
     
     // Launch activation switch input pin
     engineConfiguration->launchActivatePin = Gpio::E0;
