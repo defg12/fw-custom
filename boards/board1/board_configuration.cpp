@@ -196,7 +196,11 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->firingOrder = FO_1_3_4_2;
     engineConfiguration->injectionMode = IM_SEQUENTIAL;
     engineConfiguration->ignitionMode = IM_INDIVIDUAL_COILS;
-
+    engineConfiguration->fuelReferencePressure = 300.0f;
+    engineConfiguration->mapErrorDetectionTooHigh = 250.0f;
+    engineConfiguration->tpsAccelLength = 4;
+    engineConfiguration->tpsAccelEnrichmentThreshold = 2.0f;
+    
      // Crank (60-2 via MAX9924) & Cam (4-window Bosch Quick Start)
     engineConfiguration->trigger.type = trigger_type_e::TT_TOOTHED_WHEEL_60_2;
     engineConfiguration->triggerInputPins[0] = Gpio::B5;
