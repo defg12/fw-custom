@@ -1,0 +1,88 @@
+#pragma once
+
+#include "pch.h"
+
+static void setDefaultFuelTables() {
+    // 1. TPS Acceleration Enrichment settings & 8x8 From->To table (ms)
+    engineConfiguration->tpsAccelLength = 4;
+    engineConfiguration->tpsAccelEnrichmentThreshold = 2.0f;
+
+    static const uint8_t defaultTpsBins[TPS_TPS_ACCEL_TABLE] = {
+        0, 5, 10, 20, 35, 50, 75, 100
+    };
+
+    static const float defaultTpsAccel[TPS_TPS_ACCEL_TABLE][TPS_TPS_ACCEL_TABLE] = {
+        { 0.0f, 0.4f, 0.9f, 1.5f, 2.1f, 2.6f, 3.1f, 3.5f }, // From 0%
+        { 0.0f, 0.0f, 0.5f, 1.1f, 1.7f, 2.2f, 2.7f, 3.1f }, // From 5%
+        { 0.0f, 0.0f, 0.0f, 0.6f, 1.2f, 1.7f, 2.2f, 2.6f }, // From 10%
+        { 0.0f, 0.0f, 0.0f, 0.0f, 0.7f, 1.2f, 1.7f, 2.1f }, // From 20%
+        { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.6f, 1.1f, 1.5f }, // From 35%
+        { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.6f, 1.0f }, // From 50%
+        { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f }, // From 75%
+        { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f }  // From 100%
+    };
+
+    for (int fromIdx = 0; fromIdx < TPS_TPS_ACCEL_TABLE; fromIdx++) {
+        config->tpsTpsAccelFromRpmBins[fromIdx] = defaultTpsBins[fromIdx];
+        config->tpsTpsAccelToRpmBins[fromIdx] = defaultTpsBins[fromIdx];
+        for (int toIdx = 0; toIdx < TPS_TPS_ACCEL_TABLE; toIdx++) {
+            config->tpsTpsAccelTable[fromIdx][toIdx] = defaultTpsAccel[fromIdx][toIdx];
+        }
+    }
+
+    // 2. Overboost protection at 250 kPa
+    engineConfiguration->mapErrorDetectionTooHigh = 250.0f;
+
+    // 3. 16 RPM bins x 15 Load (kPa) bins up to 235 kPa (1.35 bar)
+    static const uint16_t defaultFuelRpms[FUEL_RPM_COUNT] = {
+        700, 950, 1200, 1500, 1800, 2200, 2600, 3000,
+        3400, 3800, 4200, 4600, 5000, 5600, 6200, 6800
+    };
+    static const uint16_t defaultFuelLoads[FUEL_LOAD_COUNT] = {
+        25, 30, 40, 50, 60, 70, 85, 100,
+        115, 130, 150, 175, 200, 220, 235
+    };
+
+    // 15x16 Base VE table (%) for VAG 1.8T 20V (30 kPa idle -> 235 kPa boost)
+    static const uint8_t defaultVe[FUEL_LOAD_COUNT][FUEL_RPM_COUNT] = {
+        { 45, 46, 48, 49, 51, 52, 54, 56, 58, 59, 60, 61, 61, 60, 59, 58 }, // 25 kPa
+        { 47, 48, 50, 52, 53, 55, 57, 58, 60, 61, 62, 63, 63, 62, 61, 60 }, // 30 kPa (Idle)
+        { 50, 52, 54, 56, 57, 59, 61, 63, 65, 66, 67, 68, 68, 67, 66, 65 }, // 40 kPa
+        { 53, 55, 57, 59, 61, 63, 65, 67, 69, 70, 71, 72, 72, 71, 70, 68 }, // 50 kPa
+        { 56, 58, 60, 63, 65, 67, 69, 71, 73, 75, 76, 77, 77, 76, 75, 73 }, // 60 kPa
+        { 58, 61, 63, 66, 68, 71, 73, 76, 78, 79, 80, 81, 81, 80, 78, 76 }, // 70 kPa
+        { 61, 64, 67, 70, 73, 75, 78, 80, 82, 84, 85, 85, 85, 84, 82, 80 }, // 85 kPa
+        { 64, 67, 70, 73, 76, 79, 82, 84, 86, 87, 88, 89, 89, 87, 85, 84 }, // 100 kPa (Atm WOT)
+        { 66, 69, 72, 75, 78, 81, 84, 86, 88, 90, 91, 91, 91, 90, 88, 86 }, // 115 kPa
+        { 67, 70, 74, 77, 80, 83, 86, 88, 90, 92, 93, 93, 93, 92, 90, 88 }, // 130 kPa
+        { 69, 72, 75, 78, 81, 84, 87, 89, 92, 93, 94, 95, 95, 93, 91, 90 }, // 150 kPa
+        { 70, 73, 76, 79, 82, 85, 88, 90, 93, 94, 95, 96, 96, 94, 92, 91 }, // 175 kPa
+        { 71, 74, 77, 80, 83, 86, 89, 91, 94, 95, 96, 97, 97, 95, 93, 92 }, // 200 kPa (1.0 bar)
+        { 73, 76, 79, 82, 85, 88, 91, 93, 96, 97, 98, 98, 98, 97, 95, 93 }, // 220 kPa (1.2 bar)
+        { 74, 77, 80, 83, 86, 89, 92, 94, 97, 98, 99, 99, 99, 98, 96, 94 }  // 235 kPa
+    };
+
+    for (int i = 0; i < FUEL_RPM_COUNT; i++) {
+        config->veRpmBins[i] = defaultFuelRpms[i];
+        config->lambdaRpmBins[i] = defaultFuelRpms[i];
+    }
+    for (int loadIdx = 0; loadIdx < FUEL_LOAD_COUNT; loadIdx++) {
+        config->veLoadBins[loadIdx] = defaultFuelLoads[loadIdx];
+        config->lambdaLoadBins[loadIdx] = defaultFuelLoads[loadIdx];
+        for (int rpmIdx = 0; rpmIdx < FUEL_RPM_COUNT; rpmIdx++) {
+            config->veTable[loadIdx][rpmIdx] = defaultVe[loadIdx][rpmIdx];
+
+            // Target Lambda (98 RON safe for 1.2 bar)
+            float load = (float)defaultFuelLoads[loadIdx];
+            float targetLambda = 1.00f;
+            if (load >= 235.0f)      targetLambda = 0.76f; // ~11.2 AFR
+            else if (load >= 220.0f) targetLambda = 0.77f; // ~11.3 AFR
+            else if (load >= 200.0f) targetLambda = 0.78f; // ~11.5 AFR
+            else if (load >= 175.0f) targetLambda = 0.80f; // ~11.8 AFR
+            else if (load >= 150.0f) targetLambda = 0.82f; // ~12.1 AFR
+            else if (load >= 115.0f) targetLambda = 0.86f; // ~12.6 AFR
+            else if (load >= 100.0f) targetLambda = 0.90f; // ~13.2 AFR
+            config->lambdaTable[loadIdx][rpmIdx] = targetLambda;
+        }
+    }
+}
