@@ -16,7 +16,7 @@ static void setDefaultFuelTables() {
     };
 
     for (int v = 0; v < VBAT_INJECTOR_CURVE_SIZE; v++) {
-        engineConfiguration->injector.battLagCorrBins[v] = defaultBattBins[v];
+        engineConfiguration->injector.battLagCorrBattBins[v] = defaultBattBins[v];
     }
     for (int p = 0; p < 2; p++) {
         engineConfiguration->injector.battLagCorrPressBins[p] = defaultPressBins[p];
