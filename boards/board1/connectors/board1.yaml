@@ -48,27 +48,27 @@ pins:
   # Digital Switch & Trigger / Event Inputs
   - id: [B4, B4]
     class: [switch_inputs, event_inputs]
-    ts_name: HALL (B4)
+    ts_name: HALL (B4) 1nF
 
   - id: [B5, B5]
     class: [switch_inputs, event_inputs]
-    ts_name: VR (B5)
+    ts_name: VR (B5) 
   
   - id: [B8, B8]
     class: [switch_inputs, event_inputs]
-    ts_name: Input 1 (10nF B8)
+    ts_name: Input 1 (B8) 10nF
   
   - id: [B9, B9]
     class: [switch_inputs, event_inputs]
-    ts_name: Input 2 (1nF B9)
+    ts_name: Input 2 (B9) 1nF 
     
   - id: [E0, E0]
     class: [switch_inputs, event_inputs]
-    ts_name: Launch (E0)
+    ts_name: Launch (E0) 100nF
   
   - id: [E1, E1]
     class: [switch_inputs, event_inputs]
-    ts_name: Map switch (E1)
+    ts_name: Map switch (E1) 100nF
   
   # General Outputs
   - id: D7
@@ -97,7 +97,7 @@ pins:
   
   - id: E3
     class: outputs
-    ts_name: Fuel Pump (Diode E3) 
+    ts_name: Fuel Pump (E3) Diode 
   
   - id: E4
     class: outputs
@@ -105,7 +105,7 @@ pins:
   
   - id: E5
     class: outputs
-    ts_name: Tacho Pullup 12v (E5)
+    ts_name: Tacho 12v (E5)
   
   - id: E6
     class: outputs
@@ -145,7 +145,7 @@ pins:
   
   - id: B15
     class: outputs
-    ts_name: Fan (Diode B15)
+    ts_name: Fan (B15) Diode 
   
 info:
   title: SkyStar STM32F407 Pro
