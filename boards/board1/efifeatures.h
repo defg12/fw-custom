@@ -20,7 +20,7 @@
 
 // External flash
 #undef EFI_SPI1
-#define EFI_SPI1                    TRUE
+#define EFI_SPI1                    FALSE
 
 #undef EXTERNAL_FLASH_SPI_DEVICE
 #define EXTERNAL_FLASH_SPI_DEVICE   SPID1
