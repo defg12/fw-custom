@@ -1,0 +1,30 @@
+name: Deploy STM32 Firmware
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Latest Firmware Artifacts
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: build.yml   # <-- Exact filename of your firmware compile workflow
+          workflow_conclusion: success
+          path: downloaded-artifacts
+
+      - name: Publish to Pinouts Repo
+        env:
+          TOKEN: ${{ secrets.PINOUT_DEPLOY_TOKEN }}
+        run: |
+          git clone --branch gh-pages "https://x-access-token:${TOKEN}@https://github.com" gh-pages-dir
+          mkdir -p gh-pages-dir/build_server/autoupdate
+          find downloaded-artifacts -name "rusefi_bundle_skystar.zip" -exec cp {} gh-pages-dir/build_server/ \;
+          find downloaded-artifacts -name "rusefi_bundle_skystar_autoupdate.zip" -exec cp {} gh-pages-dir/build_server/autoupdate/ \;
+          cd gh-pages-dir
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add build_server
+          git diff --staged --quiet || git commit -m "Deploy SkyStar STM32 firmware"
+          git push origin gh-pages
