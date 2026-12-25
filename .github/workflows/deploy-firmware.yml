@@ -12,7 +12,8 @@ jobs:
         with:
           workflow: build-matrix.yaml
           workflow_conclusion: success
-          path: downloaded-artifacts
+          name: rusefi_bundle_skystar_autoupdate.zip
+          path: downloaded-artifacts/auto_extracted
 
       - name: Patch Console JAR & Publish 25MB Auto-Update Bundle
         env:
@@ -44,23 +45,25 @@ jobs:
               shutil.move(tmp_path, jar_path)
               print(f"Patched JAR: {jar_path}")
 
-          # Patch rusefi_console.jar inside the lightweight _autoupdate.zip (~25 MB)
-          for bundle in glob.glob('downloaded-artifacts/**/*autoupdate.zip', recursive=True):
-              if not os.path.isfile(bundle):
+          for jar in glob.glob('downloaded-artifacts/auto_extracted/**/rusefi_console.jar', recursive=True):
+              if os.path.isfile(jar):
+                  patch_jar(jar)
+
+          for inner_zip in glob.glob('downloaded-artifacts/auto_extracted/**/*.zip', recursive=True):
+              if not os.path.isfile(inner_zip):
                   continue
               tmp_dir = tempfile.mkdtemp()
-              with zipfile.ZipFile(bundle, 'r') as z:
+              with zipfile.ZipFile(inner_zip, 'r') as z:
                   z.extractall(tmp_dir)
               jars = glob.glob(os.path.join(tmp_dir, '**', 'rusefi_console.jar'), recursive=True)
               if jars:
                   for jar in jars:
                       patch_jar(jar)
-                  with zipfile.ZipFile(bundle, 'w', zipfile.ZIP_DEFLATED) as zout:
+                  with zipfile.ZipFile(inner_zip, 'w', zipfile.ZIP_DEFLATED) as zout:
                       for root, _, files in os.walk(tmp_dir):
                           for f in files:
                               full = os.path.join(root, f)
                               zout.write(full, os.path.relpath(full, tmp_dir))
-                  print(f"Repackaged Auto-Update Bundle: {bundle} ({os.path.getsize(bundle) / 1024 / 1024:.1f} MB)")
               shutil.rmtree(tmp_dir)
           EOF
 
@@ -75,21 +78,16 @@ jobs:
           mkdir -p gh-pages-dir/build_server/autoupdate
           mkdir -p gh-pages-dir/build_server/development/autoupdate
 
-          AUTO_FILE=$(find downloaded-artifacts -type f -name "rusefi_bundle_skystar_autoupdate.zip" | head -n 1)
-          if [ -z "$AUTO_FILE" ]; then
-            AUTO_FILE=$(find downloaded-artifacts -type f -name "*autoupdate.zip" | head -n 1)
+          INNER_ZIP=$(find downloaded-artifacts/auto_extracted -type f -name "*.zip" | head -n 1)
+          if [ -n "$INNER_ZIP" ]; then
+            cp "$INNER_ZIP" gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip
+          else
+            (cd downloaded-artifacts/auto_extracted && zip -qr ../../gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip .)
           fi
 
-          if [ -z "$AUTO_FILE" ]; then
-            echo "ERROR: Could not find *autoupdate.zip in downloaded-artifacts!"
-            find downloaded-artifacts -maxdepth 3
-            exit 1
-          fi
-
-          cp "$AUTO_FILE" gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip
-          cp "$AUTO_FILE" gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
-          cp "$AUTO_FILE" gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_autoupdate.zip
-          cp "$AUTO_FILE" gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
+          cp gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
+          cp gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_autoupdate.zip
+          cp gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
 
           cd gh-pages-dir
           git config user.name "github-actions[bot]"
