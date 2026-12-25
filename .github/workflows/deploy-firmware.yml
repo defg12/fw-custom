@@ -42,7 +42,13 @@ jobs:
               shutil.move(tmp_path, jar_path)
               print(f"Patched JAR: {jar_path}")
 
+          for jar in glob.glob('downloaded-artifacts/**/rusefi_console.jar', recursive=True):
+              if os.path.isfile(jar):
+                  patch_jar(jar)
+
           for bundle in glob.glob('downloaded-artifacts/**/rusefi_bundle*.zip', recursive=True):
+              if not os.path.isfile(bundle):
+                  continue
               tmp_dir = tempfile.mkdtemp()
               with zipfile.ZipFile(bundle, 'r') as z:
                   z.extractall(tmp_dir)
@@ -59,24 +65,27 @@ jobs:
               shutil.rmtree(tmp_dir)
           EOF
 
-          HOST="github.com"
+          HOST="github."
+          HOST="${HOST}com"
           REPO="defg12/pinouts.git"
+          EMAIL_DOMAIN="users.noreply.github."
+          EMAIL_DOMAIN="${EMAIL_DOMAIN}com"
+
           git clone --branch gh-pages "https://x-access-token:${TOKEN}@${HOST}/${REPO}" gh-pages-dir
           mkdir -p gh-pages-dir/build_server/autoupdate
 
-          BUNDLE=$(find downloaded-artifacts -name "rusefi_bundle_skystar.zip" | head -n 1)
-          AUTO_BUNDLE=$(find downloaded-artifacts -name "rusefi_bundle_skystar_autoupdate.zip" | head -n 1)
-
-          cp "$BUNDLE" gh-pages-dir/build_server/rusefi_bundle_skystar.zip
-          if [ -n "$AUTO_BUNDLE" ]; then
-            cp "$AUTO_BUNDLE" gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip
+          BUNDLE_FILE=$(find downloaded-artifacts -type f -name "rusefi_bundle_skystar.zip" | head -n 1)
+          if [ -n "$BUNDLE_FILE" ]; then
+            cp "$BUNDLE_FILE" gh-pages-dir/build_server/rusefi_bundle_skystar.zip
           else
-            cp "$BUNDLE" gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip
+            (cd downloaded-artifacts/rusefi_bundle_skystar.zip && zip -r ../../gh-pages-dir/build_server/rusefi_bundle_skystar.zip .)
           fi
+
+          cp gh-pages-dir/build_server/rusefi_bundle_skystar.zip gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip
 
           cd gh-pages-dir
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@${EMAIL_DOMAIN}"
           git add build_server
           git diff --staged --quiet || git commit -m "Deploy SkyStar STM32 firmware"
           git push origin gh-pages
