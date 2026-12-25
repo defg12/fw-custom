@@ -1,5 +1,5 @@
 #
-# See https://github.com/rusefi/rusefi/wiki/Connector-Mapping
+# See https://github.com
 #
 
 name: Generate Interactive Pinouts
@@ -84,6 +84,19 @@ jobs:
             - skystar/connectors/board1.yaml
             sha: $SHA
             zip_file: skystar.zip
+        EOF
+
+        cat <<EOF > _site/index.html
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <meta http-equiv="refresh" content="0; url=./skystar/" />
+            <title>Skystar Pinout</title>
+          </head>
+          <body>
+            <p>Redirecting to <a href="./skystar/">Skystar Pinout</a>...</p>
+          </body>
+        </html>
         EOF
 
     - name: Showing Output Folder
