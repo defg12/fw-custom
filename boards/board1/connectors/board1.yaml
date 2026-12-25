@@ -295,7 +295,7 @@ pins:
 info:
   title: SkyStar STM32F407 Pro
   name: SkyStar Headers
-  cid: skystar
+  cid: skystar_f407
   directory: skystar
   image:
     file: board1.png
