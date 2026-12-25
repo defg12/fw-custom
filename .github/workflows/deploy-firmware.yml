@@ -10,7 +10,7 @@ jobs:
       - name: Download Latest Compiled Firmware
         uses: dawidd6/action-download-artifact@v6
         with:
-          workflow: build.yml   # <-- Replace with your exact firmware compile workflow filename
+          workflow: build-matrix.yaml   # <-- Replace with your exact firmware compile workflow filename
           workflow_conclusion: success
           path: downloaded-artifacts
 
