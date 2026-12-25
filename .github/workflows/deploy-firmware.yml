@@ -75,6 +75,7 @@ jobs:
 
           git clone --branch gh-pages "https://x-access-token:${TOKEN}@${HOST}/${REPO}" gh-pages-dir
           mkdir -p gh-pages-dir/build_server/autoupdate
+          mkdir -p gh-pages-dir/build_server/development/autoupdate
 
           BUNDLE_FILE=$(find downloaded-artifacts -type f -name "rusefi_bundle_skystar.zip" | head -n 1)
           if [ -n "$BUNDLE_FILE" ]; then
@@ -85,6 +86,8 @@ jobs:
 
           cp gh-pages-dir/build_server/rusefi_bundle_skystar.zip gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip
           cp gh-pages-dir/build_server/rusefi_bundle_skystar.zip gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
+          cp gh-pages-dir/build_server/rusefi_bundle_skystar.zip gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_autoupdate.zip
+          cp gh-pages-dir/build_server/rusefi_bundle_skystar.zip gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
 
           cd gh-pages-dir
           git config user.name "github-actions[bot]"
