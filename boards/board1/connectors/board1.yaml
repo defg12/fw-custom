@@ -231,62 +231,72 @@ pins:
     type: hall
     function: Cam 1 Hall
     
-    # Internal  
-  - id: EFI_ADC_8
+    # Internal 
+  - pin: INT1
+    id: EFI_ADC_8
     class: analog_inputs
     ts_name: Batt Ref (B0)
     type: av
     function: Battery reference
-    
-  - id: EFI_ADC_10
+  
+  - pin: INT2  
+    id: EFI_ADC_10
     class: analog_inputs
     ts_name: Temp ADC 1 (C0)
     type: at
     function: Spare Temp Input
-    
-  - id: EFI_ADC_12
+
+  - pin: INT3
+    id: EFI_ADC_12
     class: analog_inputs
     ts_name: Temp ADC 2 (C2)
     type: at
     function: Spare Temp Input
-  
-  - id: [B8, B8]
+
+  - pin: INT4  
+    id: [B8, B8]
     class: [switch_inputs, event_inputs]
     ts_name: Input 1 (B8) 10nF
     type: din
     function: Switch
-     
-  - id: [B9, B9]
+
+  - pin: INT5
+    id: [B9, B9]
     class: [switch_inputs, event_inputs]
     ts_name: Input 2 (B9) 1nF 
     type: din
     function: VSS
-  
-  - id: D7
+
+  - pin: INT6
+    id: D7
     class: outputs
     ts_name: ETB DIR (D7)
     type: etb
     function: ETB Dir
-  
-  - id: C6
+
+  - pin: INT7  
+    id: C6
     class: outputs
     ts_name: ETB PWM (C6)
     type: etb
     function: ETB control
-    
-  - id: B6
+
+  - pin: INT8
+    id: B6
     class: outputs
     ts_name: ETB DIS (B6)
     type: etb
     function: ETB Enable/Disable
-    
-  - id: B11
+
+  - pin: INT9  
+    id: B11
     class: outputs
     ts_name: Aux Out 2 (B11)
     type: ls
     function: Spare Out
-    
-  - id: B10
+
+  - pin: INT10  
+    id: B10
     class: outputs
     ts_name: Aux Out 1 (B12)
     type: ls
@@ -299,112 +309,112 @@ info:
   directory: skystar
   image:
     file: board1.png
-    pins:
-      - pin: A1
-        x: 690
-        y: 118
-      - pin: A2
-        x: 656
-        y: 118
-      - pin: A3
-        x: 622
-        y: 118
-      - pin: A4
-        x: 588
-        y: 118
-      - pin: A5
-        x: 552
-        y: 118
-      - pin: A6
-        x: 518
-        y: 118
-      - pin: A7
-        x: 483
-        y: 118
-      - pin: A8
-        x: 449
-        y: 118
-      - pin: A9
-        x: 449
-        y: 153
-      - pin: A10
-        x: 483
-        y: 153
-      - pin: A11
-        x: 518
-        y: 153
-      - pin: A12
-        x: 552
-        y: 153
-      - pin: A13
-        x: 588
-        y: 153
-      - pin: A14
-        x: 622
-        y: 153
-      - pin: A15
-        x: 656
-        y: 153
-      - pin: A16
-        x: 690
-        y: 153  
-      - pin: B1
-        x: 391
-        y: 118
-      - pin: B2
-        x: 357
-        y: 118
-      - pin: B3
-        x: 323
-        y: 118
-      - pin: B4
-        x: 288
-        y: 118
-      - pin: B5
-        x: 253
-        y: 118
-      - pin: B6
-        x: 218
-        y: 118
-      - pin: B7
-        x: 184
-        y: 118
-      - pin: B8
-        x: 150
-        y: 118
-      - pin: B9
-        x: 115
-        y: 118
-      - pin: B10
-        x: 80
-        y: 118
-      - pin: B11
-        x: 80
-        y: 153
-      - pin: B12
-        x: 115
-        y: 153
-      - pin: B13
-        x: 150
-        y: 153    
-      - pin: B14
-        x: 184
-        y: 153
-      - pin: B15
-        x: 218
-        y: 153
-      - pin: B16
-        x: 253
-        y: 153
-      - pin: B17
-        x: 288
-        y: 153
-      - pin: B18
-        x: 323
-        y: 153
-      - pin: B19
-        x: 357
-        y: 153  
-      - pin: B20
-        x: 391
-        y: 153
+  pins:
+    - pin: A1
+      x: 690
+      y: 118
+    - pin: A2
+      x: 656
+      y: 118
+    - pin: A3
+      x: 622
+      y: 118
+    - pin: A4
+      x: 588
+      y: 118
+    - pin: A5
+      x: 552
+      y: 118
+    - pin: A6
+      x: 518
+      y: 118
+    - pin: A7
+      x: 483
+      y: 118
+    - pin: A8
+      x: 449
+      y: 118
+    - pin: A9
+      x: 449
+      y: 153
+    - pin: A10
+      x: 483
+      y: 153
+    - pin: A11
+      x: 518
+      y: 153
+    - pin: A12
+      x: 552
+      y: 153
+    - pin: A13
+      x: 588
+      y: 153
+    - pin: A14
+      x: 622
+      y: 153
+    - pin: A15
+      x: 656
+      y: 153
+    - pin: A16
+      x: 690
+      y: 153  
+    - pin: B1
+      x: 391
+      y: 118
+    - pin: B2
+      x: 357
+      y: 118
+    - pin: B3
+      x: 323
+      y: 118
+    - pin: B4
+      x: 288
+      y: 118
+    - pin: B5
+      x: 253
+      y: 118
+    - pin: B6
+      x: 218
+      y: 118
+    - pin: B7
+      x: 184
+      y: 118
+    - pin: B8
+      x: 150
+      y: 118
+    - pin: B9
+      x: 115
+      y: 118
+    - pin: B10
+      x: 80
+      y: 118
+    - pin: B11
+      x: 80
+      y: 153
+    - pin: B12
+      x: 115
+      y: 153
+    - pin: B13
+      x: 150
+      y: 153    
+    - pin: B14
+      x: 184
+      y: 153
+    - pin: B15
+      x: 218
+      y: 153
+    - pin: B16
+      x: 253
+      y: 153
+    - pin: B17
+      x: 288
+      y: 153
+    - pin: B18
+      x: 323
+      y: 153
+    - pin: B19
+      x: 357
+      y: 153  
+    - pin: B20
+      x: 391
+      y: 153
