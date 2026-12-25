@@ -70,13 +70,14 @@ jobs:
           "vr":"sienna"
           }
 
-    - name: Add Console Pinout Metadata
+    - name: Package Web Pinouts & Console Metadata
       run: |
-        mkdir -p pinouts/pinouts_raw/skystar/connectors
-        cp boards/board1/connectors/* pinouts/pinouts_raw/skystar/connectors/
-        (cd pinouts/pinouts_raw && zip -r skystar.zip skystar/)
-        SHA=$(sha256sum pinouts/pinouts_raw/skystar.zip | awk '{print $1}')
-        cat <<EOF > pinouts/pinouts_raw/boards_meta.yaml
+        mkdir -p _site/pinouts_raw/skystar/connectors
+        cp -r pinouts/* _site/
+        cp boards/board1/connectors/* _site/pinouts_raw/skystar/connectors/
+        (cd _site/pinouts_raw && zip -r skystar.zip skystar/)
+        SHA=$(sha256sum _site/pinouts_raw/skystar.zip | awk '{print $1}')
+        cat <<EOF > _site/pinouts_raw/boards_meta.yaml
         data:
           skystar:
             files:
@@ -86,12 +87,12 @@ jobs:
         EOF
 
     - name: Showing Output Folder
-      run: ls -la pinouts
+      run: ls -la _site
 
     - name: Upload GitHub Pages Artifact
       uses: actions/upload-pages-artifact@v3
       with:
-        path: 'pinouts'
+        path: '_site'
 
   deploy:
     needs: generate
