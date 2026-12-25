@@ -93,6 +93,6 @@ jobs:
       uses: peaceiris/actions-gh-pages@v4
       with:
         personal_token: ${{ secrets.PINOUT_DEPLOY_TOKEN }}
-        external_repository: defg12/pinout
+        external_repository: defg12/pinouts
         publish_branch: gh-pages
         publish_dir: ./_site
