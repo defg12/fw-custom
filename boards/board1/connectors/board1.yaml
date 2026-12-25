@@ -1,19 +1,23 @@
 
 pins:
   # Analog Inputs (Strictly 0-3.0V max on SkyStar PRO; PA4-PA7 excluded)
-  - id: EFI_ADC_0
+  - pin: A1
+    id: EFI_ADC_0
     class: analog_inputs
     ts_name: CLT (A0)
-  
-  - id: EFI_ADC_1
+
+  - pin: A2
+    id: EFI_ADC_1
     class: analog_inputs
     ts_name: TPS (A1)
-  
-  - id: EFI_ADC_2
+
+  - pin: A3
+    id: EFI_ADC_2
     class: analog_inputs
     ts_name: Oil Press (A2)
-  
-  - id: EFI_ADC_3
+
+  - pin: A4
+    id: EFI_ADC_3
     class: analog_inputs
     ts_name: MAP (A3)
   
@@ -152,3 +156,18 @@ info:
   name: SkyStar Headers
   cid: skystar_f407
   directory: skystar_f407
+  image:
+    file: board1.png
+  pins:
+    - pin: A1
+      x: 100
+      y: 120
+    - pin: A2
+      x: 140
+      y: 120
+    - pin: A3
+      x: 180
+      y: 120
+    - pin: A4
+      x: 80
+      y: 50
