@@ -90,9 +90,13 @@ jobs:
         EOF
 
     - name: Deploy to Public Pinout Repo
-      uses: peaceiris/actions-gh-pages@v4
-      with:
-        personal_token: ${{ secrets.PINOUT_DEPLOY_TOKEN }}
-        external_repository: defg12/pinouts
-        publish_branch: gh-pages
-        publish_dir: ./_site
+      env:
+        TOKEN: ${{ secrets.PINOUT_DEPLOY_TOKEN }}
+      run: |
+        cd _site
+        git init --object-format=sha1 -b gh-pages
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@https://github.com"
+        git add .
+        git commit -m "Deploy interactive pinout"
+        git push --force "https://x-access-token:${TOKEN}@github.com/defg12/pinouts.git" gh-pages
