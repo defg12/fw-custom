@@ -100,4 +100,4 @@ jobs:
         git config user.email "41898282+github-actions[bot]@https://github.com"
         git add .
         git commit -m "Deploy interactive pinout"
-        git push --force "https://x-access-token:${TOKEN}@https://github.com" gh-pages
+        git push --force "https://x-access-token:${TOKEN}@github.com/defg12/pinouts.git" gh-pages
