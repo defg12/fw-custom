@@ -84,10 +84,19 @@ jobs:
             (cd downloaded-artifacts/rusefi_bundle_skystar.zip && zip -r ../../gh-pages-dir/build_server/rusefi_bundle_skystar.zip .)
           fi
 
-          cp gh-pages-dir/build_server/rusefi_bundle_skystar.zip gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip
-          cp gh-pages-dir/build_server/rusefi_bundle_skystar.zip gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
-          cp gh-pages-dir/build_server/rusefi_bundle_skystar.zip gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_autoupdate.zip
-          cp gh-pages-dir/build_server/rusefi_bundle_skystar.zip gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
+          mkdir -p auto_tmp
+          unzip -q gh-pages-dir/build_server/rusefi_bundle_skystar.zip -d auto_tmp
+          INNER_DIR=$(find auto_tmp -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          if [ -n "$INNER_DIR" ] && [ -f "$INNER_DIR/rusefi.srec" -o -d "$INNER_DIR/console" ]; then
+            (cd "$INNER_DIR" && zip -qr ../../gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip .)
+          else
+            cp gh-pages-dir/build_server/rusefi_bundle_skystar.zip gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip
+          fi
+          rm -rf auto_tmp
+
+          cp gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
+          cp gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_autoupdate.zip
+          cp gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
 
           cd gh-pages-dir
           git config user.name "github-actions[bot]"
