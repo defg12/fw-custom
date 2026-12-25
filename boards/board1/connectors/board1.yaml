@@ -69,7 +69,7 @@ pins:
     function: VR-    
   
   - pin: A11
-    id: [B5, B5]
+    id: B5
     class: event_inputs
     ts_name: VR (B5) 
     type: vr
