@@ -62,29 +62,29 @@ jobs:
 
     - name: Package Web Pinouts & Console Metadata
       run: |
-        mkdir -p _site/pinouts_raw/skystar_f407/connectors
+        mkdir -p _site/pinouts_raw/skystar/connectors
         cp -r pinouts/* _site/
-        cp boards/board1/connectors/* _site/pinouts_raw/skystar_f407/connectors/
-        (cd _site/pinouts_raw && zip -r skystar_f407.zip skystar_f407/)
-        SHA=$(sha256sum _site/pinouts_raw/skystar_f407.zip | awk '{print $1}')
+        cp boards/board1/connectors/* _site/pinouts_raw/skystar/connectors/
+        (cd _site/pinouts_raw && zip -r skystar.zip skystar/)
+        SHA=$(sha256sum _site/pinouts_raw/skystar.zip | awk '{print $1}')
         cat <<EOF > _site/pinouts_raw/boards_meta.yaml
         data:
-          skystar_f407:
+          skystar:
             files:
-            - skystar_f407/connectors/board1.yaml
+            - skystar/connectors/board1.yaml
             sha: $SHA
-            zip_file: skystar_f407.zip
+            zip_file: skystar.zip
         EOF
 
         cat <<EOF > _site/index.html
         <!DOCTYPE html>
         <html>
           <head>
-            <meta http-equiv="refresh" content="0; url=./skystar_f407/" />
-            <title>Skystar F407 Pinout</title>
+            <meta http-equiv="refresh" content="0; url=./skystar/" />
+            <title>Skystar Pinout</title>
           </head>
           <body>
-            <p>Redirecting to <a href="./skystar_f407/">Skystar F407 Pinout</a>...</p>
+            <p>Redirecting to <a href="./skystar/">Skystar Pinout</a>...</p>
           </body>
         </html>
         EOF
