@@ -14,7 +14,7 @@ jobs:
           workflow_conclusion: success
           path: downloaded-artifacts
 
-      - name: Patch Console JAR & Publish to Pinouts Pages
+      - name: Patch Console JAR & Publish 25MB Auto-Update Bundle
         env:
           TOKEN: ${{ secrets.PINOUT_DEPLOY_TOKEN }}
         run: |
@@ -44,11 +44,8 @@ jobs:
               shutil.move(tmp_path, jar_path)
               print(f"Patched JAR: {jar_path}")
 
-          for jar in glob.glob('downloaded-artifacts/**/rusefi_console.jar', recursive=True):
-              if os.path.isfile(jar):
-                  patch_jar(jar)
-
-          for bundle in glob.glob('downloaded-artifacts/**/rusefi_bundle*.zip', recursive=True):
+          # Patch rusefi_console.jar inside the lightweight _autoupdate.zip (~25 MB)
+          for bundle in glob.glob('downloaded-artifacts/**/*autoupdate.zip', recursive=True):
               if not os.path.isfile(bundle):
                   continue
               tmp_dir = tempfile.mkdtemp()
@@ -63,7 +60,7 @@ jobs:
                           for f in files:
                               full = os.path.join(root, f)
                               zout.write(full, os.path.relpath(full, tmp_dir))
-                  print(f"Repackaged Bundle: {bundle}")
+                  print(f"Repackaged Auto-Update Bundle: {bundle} ({os.path.getsize(bundle) / 1024 / 1024:.1f} MB)")
               shutil.rmtree(tmp_dir)
           EOF
 
@@ -74,33 +71,29 @@ jobs:
           EMAIL_DOMAIN="${EMAIL_DOMAIN}com"
 
           git clone --branch gh-pages "https://x-access-token:${TOKEN}@${HOST}/${REPO}" gh-pages-dir
+          rm -rf gh-pages-dir/build_server
           mkdir -p gh-pages-dir/build_server/autoupdate
           mkdir -p gh-pages-dir/build_server/development/autoupdate
 
-          BUNDLE_FILE=$(find downloaded-artifacts -type f -name "rusefi_bundle_skystar.zip" | head -n 1)
-          if [ -n "$BUNDLE_FILE" ]; then
-            cp "$BUNDLE_FILE" gh-pages-dir/build_server/rusefi_bundle_skystar.zip
-          else
-            (cd downloaded-artifacts/rusefi_bundle_skystar.zip && zip -r ../../gh-pages-dir/build_server/rusefi_bundle_skystar.zip .)
+          AUTO_FILE=$(find downloaded-artifacts -type f -name "rusefi_bundle_skystar_autoupdate.zip" | head -n 1)
+          if [ -z "$AUTO_FILE" ]; then
+            AUTO_FILE=$(find downloaded-artifacts -type f -name "*autoupdate.zip" | head -n 1)
           fi
 
-          mkdir -p auto_tmp
-          unzip -q gh-pages-dir/build_server/rusefi_bundle_skystar.zip -d auto_tmp
-          INNER_DIR=$(find auto_tmp -mindepth 1 -maxdepth 1 -type d | head -n 1)
-          if [ -n "$INNER_DIR" ] && [ -f "$INNER_DIR/rusefi.srec" -o -d "$INNER_DIR/console" ]; then
-            (cd "$INNER_DIR" && zip -qr ../../gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip .)
-          else
-            cp gh-pages-dir/build_server/rusefi_bundle_skystar.zip gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip
+          if [ -z "$AUTO_FILE" ]; then
+            echo "ERROR: Could not find *autoupdate.zip in downloaded-artifacts!"
+            find downloaded-artifacts -maxdepth 3
+            exit 1
           fi
-          rm -rf auto_tmp
 
-          cp gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
-          cp gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_autoupdate.zip
-          cp gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
+          cp "$AUTO_FILE" gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_autoupdate.zip
+          cp "$AUTO_FILE" gh-pages-dir/build_server/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
+          cp "$AUTO_FILE" gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_autoupdate.zip
+          cp "$AUTO_FILE" gh-pages-dir/build_server/development/autoupdate/rusefi_bundle_skystar_obfuscated_public_autoupdate.zip
 
           cd gh-pages-dir
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@${EMAIL_DOMAIN}"
           git add build_server
-          git diff --staged --quiet || git commit -m "Deploy SkyStar STM32 firmware"
+          git diff --staged --quiet || git commit -m "Deploy SkyStar STM32 auto-update firmware (25MB)"
           git push origin gh-pages
