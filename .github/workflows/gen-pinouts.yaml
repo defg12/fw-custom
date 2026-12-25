@@ -62,29 +62,29 @@ jobs:
 
     - name: Package Web Pinouts & Console Metadata
       run: |
-        mkdir -p _site/pinouts_raw/skystar/connectors
+        mkdir -p _site/pinouts_raw/skystar_f407/connectors
         cp -r pinouts/* _site/
-        cp boards/board1/connectors/* _site/pinouts_raw/skystar/connectors/
-        (cd _site/pinouts_raw && zip -r skystar.zip skystar/)
-        SHA=$(sha256sum _site/pinouts_raw/skystar.zip | awk '{print $1}')
+        cp boards/board1/connectors/* _site/pinouts_raw/skystar_f407/connectors/
+        (cd _site/pinouts_raw && zip -r skystar_f407.zip skystar_f407/)
+        SHA=$(sha256sum _site/pinouts_raw/skystar_f407.zip | awk '{print $1}')
         cat <<EOF > _site/pinouts_raw/boards_meta.yaml
         data:
-          skystar:
+          skystar_f407:
             files:
-            - skystar/connectors/board1.yaml
+            - skystar_f407/connectors/board1.yaml
             sha: $SHA
-            zip_file: skystar.zip
+            zip_file: skystar_f407.zip
         EOF
 
         cat <<EOF > _site/index.html
         <!DOCTYPE html>
         <html>
           <head>
-            <meta http-equiv="refresh" content="0; url=./skystar/" />
-            <title>Skystar Pinout</title>
+            <meta http-equiv="refresh" content="0; url=./skystar_f407/" />
+            <title>Skystar F407 Pinout</title>
           </head>
           <body>
-            <p>Redirecting to <a href="./skystar/">Skystar Pinout</a>...</p>
+            <p>Redirecting to <a href="./skystar_f407/">Skystar F407 Pinout</a>...</p>
           </body>
         </html>
         EOF
@@ -94,7 +94,7 @@ jobs:
         TOKEN: ${{ secrets.PINOUT_DEPLOY_TOKEN }}
       run: |
         cd _site
-        git init --object-format=sha1 -b gh-pages
+        git init --object-format=sha256 -b gh-pages
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@https://github.com"
         git add .
