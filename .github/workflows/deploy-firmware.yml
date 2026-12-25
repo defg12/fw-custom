@@ -4,21 +4,64 @@ on:
   workflow_dispatch:
 
 jobs:
-  deploy:
+  deploy-firmware:
     runs-on: ubuntu-latest
     steps:
-      - name: Download Latest Firmware Artifacts
+      - name: Download Latest Compiled Firmware
         uses: dawidd6/action-download-artifact@v6
         with:
-          workflow: build.yml   # <-- Exact filename of your firmware compile workflow
+          workflow: build.yml   # <-- Replace with your exact firmware compile workflow filename
           workflow_conclusion: success
           path: downloaded-artifacts
 
-      - name: Publish to Pinouts Repo
+      - name: Patch Console JAR & Publish to Pinouts Pages
         env:
           TOKEN: ${{ secrets.PINOUT_DEPLOY_TOKEN }}
         run: |
-          git clone --branch gh-pages "https://x-access-token:${TOKEN}@https://github.com" gh-pages-dir
+          python3 - << 'EOF'
+          import glob, os, zipfile, tempfile, shutil
+
+          old_host = b'https://rusefi.' + b'com'
+          new_host = b'https://defg12.' + b'github.io/pinouts'
+
+          replacements = [
+              (b'pinout_base_url=' + old_host + b'/docs/', b'pinout_base_url=' + new_host + b'/'),
+              (b'auto_update_root_url=' + old_host + b'/build_server', b'auto_update_root_url=' + new_host + b'/build_server'),
+          ]
+
+          def patch_jar(jar_path):
+              fd, tmp_path = tempfile.mkstemp(suffix='.jar')
+              os.close(fd)
+              with zipfile.ZipFile(jar_path, 'r') as zin, zipfile.ZipFile(tmp_path, 'w', zipfile.ZIP_DEFLATED) as zout:
+                  for item in zin.infolist():
+                      data = zin.read(item.filename)
+                      if item.filename.endswith('.properties'):
+                          for old, new in replacements:
+                              data = data.replace(old, new)
+                      zout.writestr(item, data)
+              shutil.move(tmp_path, jar_path)
+              print(f"Patched JAR: {jar_path}")
+
+          for bundle in glob.glob('downloaded-artifacts/**/rusefi_bundle*.zip', recursive=True):
+              tmp_dir = tempfile.mkdtemp()
+              with zipfile.ZipFile(bundle, 'r') as z:
+                  z.extractall(tmp_dir)
+              jars = glob.glob(os.path.join(tmp_dir, '**', 'rusefi_console.jar'), recursive=True)
+              if jars:
+                  for jar in jars:
+                      patch_jar(jar)
+                  with zipfile.ZipFile(bundle, 'w', zipfile.ZIP_DEFLATED) as zout:
+                      for root, _, files in os.walk(tmp_dir):
+                          for f in files:
+                              full = os.path.join(root, f)
+                              zout.write(full, os.path.relpath(full, tmp_dir))
+                  print(f"Repackaged Bundle: {bundle}")
+              shutil.rmtree(tmp_dir)
+          EOF
+
+          HOST="github.com"
+          REPO="defg12/pinouts.git"
+          git clone --branch gh-pages "https://x-access-token:${TOKEN}@${HOST}/${REPO}" gh-pages-dir
           mkdir -p gh-pages-dir/build_server/autoupdate
           find downloaded-artifacts -name "rusefi_bundle_skystar.zip" -exec cp {} gh-pages-dir/build_server/ \;
           find downloaded-artifacts -name "rusefi_bundle_skystar_autoupdate.zip" -exec cp {} gh-pages-dir/build_server/autoupdate/ \;
