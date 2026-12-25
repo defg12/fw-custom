@@ -10,7 +10,7 @@ jobs:
       - name: Download Latest Compiled Firmware
         uses: dawidd6/action-download-artifact@v6
         with:
-          workflow: generate-matrix.yaml
+          workflow: build-matrix.yaml
           workflow_conclusion: success
           path: downloaded-artifacts
 
