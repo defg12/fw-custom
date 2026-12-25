@@ -1,3 +1,4 @@
+
 pins:
   # Connector A
   - pin: A1
@@ -68,7 +69,7 @@ pins:
     function: VR-    
   
   - pin: A11
-    id: B5
+    id: [B5, B5]
     class: event_inputs
     ts_name: VR (B5) 
     type: vr
@@ -231,76 +232,70 @@ pins:
     type: hall
     function: Cam 1 Hall
     
-    # Internal 
-  - pin: INT1
-    id: EFI_ADC_8
+
+    
+    # Internal  
+  - id: EFI_ADC_8
     class: analog_inputs
     ts_name: Batt Ref (B0)
     type: av
     function: Battery reference
-  
-  - pin: INT2  
-    id: EFI_ADC_10
+    
+  - id: EFI_ADC_10
     class: analog_inputs
     ts_name: Temp ADC 1 (C0)
     type: at
     function: Spare Temp Input
-
-  - pin: INT3
-    id: EFI_ADC_12
+    
+  - id: EFI_ADC_12
     class: analog_inputs
     ts_name: Temp ADC 2 (C2)
     type: at
     function: Spare Temp Input
-
-  - pin: INT4  
-    id: [B8, B8]
+  
+  - id: [B8, B8]
     class: [switch_inputs, event_inputs]
     ts_name: Input 1 (B8) 10nF
     type: din
     function: Switch
-
-  - pin: INT5
-    id: [B9, B9]
+     
+  - id: [B9, B9]
     class: [switch_inputs, event_inputs]
     ts_name: Input 2 (B9) 1nF 
     type: din
     function: VSS
-
-  - pin: INT6
-    id: D7
+  
+  - id: D7
     class: outputs
     ts_name: ETB DIR (D7)
     type: etb
     function: ETB Dir
-
-  - pin: INT7  
-    id: C6
+  
+  - id: C6
     class: outputs
     ts_name: ETB PWM (C6)
     type: etb
     function: ETB control
-
-  - pin: INT8
-    id: B6
+    
+  - id: B6
     class: outputs
     ts_name: ETB DIS (B6)
     type: etb
     function: ETB Enable/Disable
-
-  - pin: INT9  
-    id: B11
+    
+  - id: B11
     class: outputs
     ts_name: Aux Out 2 (B11)
     type: ls
     function: Spare Out
-
-  - pin: INT10  
-    id: B10
+    
+  - id: B10
     class: outputs
     ts_name: Aux Out 1 (B12)
     type: ls
     function: Spare Out
+      
+    #Connector C
     
 info:
   title: SkyStar STM32F407 Pro
@@ -310,6 +305,66 @@ info:
   image:
     file: board1.png
   pins:
+    - pin: B1
+      x: 391
+      y: 118
+    - pin: B2
+      x: 357
+      y: 118
+    - pin: B3
+      x: 323
+      y: 118
+    - pin: B4
+      x: 288
+      y: 118
+    - pin: B5
+      x: 253
+      y: 118
+    - pin: B6
+      x: 218
+      y: 118
+    - pin: B7
+      x: 184
+      y: 118
+    - pin: B8
+      x: 150
+      y: 118
+    - pin: B9
+      x: 115
+      y: 118
+    - pin: B10
+      x: 80
+      y: 118
+    - pin: B20
+      x: 391
+      y: 153
+    - pin: B19
+      x: 357
+      y: 153
+    - pin: B18
+      x: 323
+      y: 153
+    - pin: B17
+      x: 288
+      y: 153
+    - pin: B16
+      x: 253
+      y: 153
+    - pin: B15
+      x: 218
+      y: 153
+    - pin: B14
+      x: 184
+      y: 153
+    - pin: B13
+      x: 150
+      y: 153
+    - pin: B12
+      x: 115
+      y: 153
+    - pin: B11
+      x: 80
+      y: 153
     - pin: A1
       x: 690
       y: 118
@@ -358,63 +413,3 @@ info:
     - pin: A16
       x: 690
       y: 153  
-    - pin: B1
-      x: 391
-      y: 118
-    - pin: B2
-      x: 357
-      y: 118
-    - pin: B3
-      x: 323
-      y: 118
-    - pin: B4
-      x: 288
-      y: 118
-    - pin: B5
-      x: 253
-      y: 118
-    - pin: B6
-      x: 218
-      y: 118
-    - pin: B7
-      x: 184
-      y: 118
-    - pin: B8
-      x: 150
-      y: 118
-    - pin: B9
-      x: 115
-      y: 118
-    - pin: B10
-      x: 80
-      y: 118
-    - pin: B11
-      x: 80
-      y: 153
-    - pin: B12
-      x: 115
-      y: 153
-    - pin: B13
-      x: 150
-      y: 153    
-    - pin: B14
-      x: 184
-      y: 153
-    - pin: B15
-      x: 218
-      y: 153
-    - pin: B16
-      x: 253
-      y: 153
-    - pin: B17
-      x: 288
-      y: 153
-    - pin: B18
-      x: 323
-      y: 153
-    - pin: B19
-      x: 357
-      y: 153  
-    - pin: B20
-      x: 391
-      y: 153
