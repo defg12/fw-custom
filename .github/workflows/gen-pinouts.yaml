@@ -5,22 +5,28 @@
 name: Generate Interactive Pinouts
 
 on:
-#  schedule:
-#    - cron: '0 0 * * *'
   workflow_dispatch:
-#  push:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   generate:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v4
 
     - name: Generate Pinouts
       uses: chuckwagoncomputing/interactive-pinout@2.15
       with:
-        mapping-path: connectors/*.yaml
+        mapping-path: boards/board1/connectors/*.yaml
         warnings: "error"
         warning-dupe: "error"
         columns: |
@@ -64,11 +70,36 @@ jobs:
           "vr":"sienna"
           }
 
-    - name: Showing Output Folder
-      run: ls -l pinouts
+    - name: Add Console Pinout Metadata
+      run: |
+        mkdir -p pinouts/pinouts_raw/skystar/connectors
+        cp boards/board1/connectors/* pinouts/pinouts_raw/skystar/connectors/
+        (cd pinouts/pinouts_raw && zip -r skystar.zip skystar/)
+        SHA=$(sha256sum pinouts/pinouts_raw/skystar.zip | awk '{print $1}')
+        cat <<EOF > pinouts/pinouts_raw/boards_meta.yaml
+        data:
+          skystar:
+            files:
+            - skystar/connectors/board1.yaml
+            sha: $SHA
+            zip_file: skystar.zip
+        EOF
 
-    - name: Upload Pinouts
-      env:
-        pass: ${{ secrets.RUSEFI_SSH_PASS }}
-      if: ${{ env.pass != '' }}
-      run: tar -czf - pinouts | sshpass -p "${{ secrets.RUSEFI_SSH_PASS }}" ssh -o StrictHostKeyChecking=no "${{ secrets.RUSEFI_SSH_USER }}"@"${{ secrets.RUSEFI_SSH_SERVER }}" "tar -xzf - -C docs"
+    - name: Showing Output Folder
+      run: ls -la pinouts
+
+    - name: Upload GitHub Pages Artifact
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: 'pinouts'
+
+  deploy:
+    needs: generate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
