@@ -97,7 +97,7 @@ info:
     - pin: C8
       x: 74
       y: 91
-   - pin: C9
+    - pin: C9
       x: 117
       y: 91
     - pin: C10
