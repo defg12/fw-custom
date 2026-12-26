@@ -231,8 +231,75 @@ pins:
     ts_name: Trigger 2 (B4) 1nF
     type: hall
     function: Trigger 2 Hall
-        
-    # Internal  
+
+  # Connector C 
+  - pin: C1
+    id: EFI_ADC_10
+    class: analog_inputs
+    ts_name: ADC 1 T (C0)
+    type: at
+    function: Spare Temp Input
+  
+  - pin: C2
+    id: [B8, B8]
+    class: [switch_inputs, event_inputs]
+    ts_name: Input 2 (B8) 10nF
+    type: din
+    function: Switch
+
+  - pin: C3
+    id: [B9, B9]
+    class: [switch_inputs, event_inputs]
+    ts_name: Input 3 (B9) 1nF 
+    type: din
+    function: VSS
+
+  - pin: C4  
+    id: B11
+    class: outputs
+    ts_name: Aux Out 2 (B11)
+    type: ls
+    function: Spare Out
+  
+  - pin: C5
+    type: etb
+    function: ETB Motor -
+  
+  - pin: C6
+    type: etb
+    function: ETB Motor +
+    
+  - pin: C7
+    type: 12v
+    function: Power supply for ETB
+
+  - pin: C8
+    type: gnd
+    function: Ground supply for ETB
+  
+  - pin: C9  
+    id: B10
+    class: outputs
+    ts_name: Aux Out 1 (B12)
+    type: ls
+    function: Spare Out
+
+  - pin: C10
+    type: can
+    function: Can Low
+
+  - pin: C11
+    type: can
+    function: Can High
+  
+  - pin: C12  
+    id: EFI_ADC_12
+    class: analog_inputs
+    ts_name: ADC 2 T (C2)
+    type: at
+    function: Spare Temp Input 
+  
+  # Internal  
   - id: EFI_ADC_8
     class: analog_inputs
     ts_name: Batt Ref (B0)
@@ -298,115 +365,150 @@ info:
   name: SkyStar Headers
   cid: skystar_f407
   directory: skystar
-  order: 1
   image:
-    file: Front.png
+    file: Connectors.png
   pins:
-    - pin: B1
-      x: 391
-      y: 118
-    - pin: B2
-      x: 357
-      y: 118
-    - pin: B3
-      x: 323
-      y: 118
-    - pin: B4
-      x: 288
-      y: 118
-    - pin: B5
-      x: 253
-      y: 118
-    - pin: B6
-      x: 218
-      y: 118
-    - pin: B7
-      x: 184
-      y: 118
-    - pin: B8
-      x: 150
-      y: 118
-    - pin: B9
-      x: 115
-      y: 118
-    - pin: B10
-      x: 80
-      y: 118
-    - pin: B20
-      x: 391
-      y: 153
-    - pin: B19
-      x: 357
-      y: 153
-    - pin: B18
-      x: 323
-      y: 153
-    - pin: B17
-      x: 288
-      y: 153
-    - pin: B16
-      x: 253
-      y: 153
-    - pin: B15
-      x: 218
-      y: 153
-    - pin: B14
-      x: 184
-      y: 153
-    - pin: B13
-      x: 150
-      y: 153
-    - pin: B12
-      x: 115
-      y: 153
-    - pin: B11
-      x: 80
-      y: 153
     - pin: A1
-      x: 690
-      y: 118
+      x: 642
+      y: 56
     - pin: A2
-      x: 656
-      y: 118
+      x: 608
+      y: 56
     - pin: A3
-      x: 622
-      y: 118
+      x: 573
+      y: 56
     - pin: A4
-      x: 588
-      y: 118
+      x: 538
+      y: 56
     - pin: A5
-      x: 552
-      y: 118
+      x: 505
+      y: 56
     - pin: A6
-      x: 518
-      y: 118
+      x: 470
+      y: 56
     - pin: A7
-      x: 483
-      y: 118
+      x: 435
+      y: 56
     - pin: A8
-      x: 449
-      y: 118
+      x: 401
+      y: 56
     - pin: A9
-      x: 449
-      y: 153
+      x: 401
+      y: 91
     - pin: A10
-      x: 483
-      y: 153
+      x: 435
+      y: 91
     - pin: A11
-      x: 518
-      y: 153
+      x: 470
+      y: 91
     - pin: A12
-      x: 552
-      y: 153
+      x: 505
+      y: 91
     - pin: A13
-      x: 588
-      y: 153
+      x: 538
+      y: 91
     - pin: A14
-      x: 622
-      y: 153
+      x: 573
+      y: 91
     - pin: A15
-      x: 656
-      y: 153
+      x: 608
+      y: 91
     - pin: A16
-      x: 690
-      y: 153  
+      x: 642
+      y: 91
+    - pin: B1
+      x: 344
+      y: 56
+    - pin: B2
+      x: 309
+      y: 56
+    - pin: B3
+      x: 274
+      y: 56
+    - pin: B4
+      x: 240
+      y: 56
+    - pin: B5
+      x: 205
+      y: 56
+    - pin: B6
+      x: 171
+      y: 56
+    - pin: B7
+      x: 136
+      y: 56
+    - pin: B8
+      x: 101
+      y: 56
+    - pin: B9
+      x: 66
+      y: 56
+    - pin: B10
+      x: 32
+      y: 56
+    - pin: B11
+      x: 32
+      y: 91
+    - pin: B12
+      x: 66
+      y: 91
+    - pin: B13
+      x: 101
+      y: 91
+    - pin: B14
+      x: 136
+      y: 91
+    - pin: B15
+      x: 171
+      y: 91
+    - pin: B16
+      x: 205
+      y: 91
+    - pin: B17
+      x: 240
+      y: 91
+    - pin: B18
+      x: 274
+      y: 91
+    - pin: B19
+      x: 309
+      y: 91
+    - pin: B20
+      x: 344
+      y: 91
+    - pin: C1
+      x: 923
+      y: 45
+    - pin: C2
+      x: 880
+      y: 45
+    - pin: C3
+      x: 840
+      y: 45
+    - pin: C4
+      x: 798
+      y: 45
+    - pin: C5
+      x: 756
+      y: 45
+    - pin: C6
+      x: 715
+      y: 45
+    - pin: C7
+      x: 715
+      y: 88
+    - pin: C8
+      x: 756
+      y: 88
+    - pin: C9
+      x: 798
+      y: 88
+    - pin: C10
+      x: 840
+      y: 88
+    - pin: C11
+      x: 880
+      y: 88
+    - pin: C12
+      x: 923
+      y: 88
