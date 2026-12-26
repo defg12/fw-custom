@@ -2,9 +2,9 @@
 #include "board_overrides.h"
 #include "ff.h"
 #include "hal.h"
-#include "boost_tables.h"
-#include "fuel_tables.h"
-#include "ignition_tables.h"
+//#include "boost_tables.h"
+//#include "fuel_tables.h"
+//#include "ignition_tables.h"
 //#include "settings.h"
 
 static const char defaultLuaScript[] =
@@ -183,10 +183,9 @@ static void setDefaultInjectorPins() {
 static void customBoardDefaultConfiguration() {
     setDefaultIgnitionPins();
     setDefaultInjectorPins();
-    setDefaultFuelTables();
-    setDefaultIgnitionTables();
-    setDefaultBoostTables();
-    
+    //setDefaultFuelTables();
+    //setDefaultIgnitionTables();
+    //setDefaultBoostTables();
     engineConfiguration->useMetricOnInterface = true;
     
     // VAG 1.8T APU Engine Geometry, Firing Order & Sequential Modes
@@ -197,9 +196,8 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->injectionMode = IM_SEQUENTIAL;
     engineConfiguration->ignitionMode = IM_INDIVIDUAL_COILS;
     engineConfiguration->fuelReferencePressure = 300.0f;
-    engineConfiguration->mapErrorDetectionTooHigh = 250.0f;
-    //engineConfiguration->tpsAccelLength = 4;
-    engineConfiguration->tpsAccelEnrichmentThreshold = 2.0f;
+    //engineConfiguration->mapErrorDetectionTooHigh = 250.0f;
+    //engineConfiguration->tpsAccelEnrichmentThreshold = 2.0f;
     
      // Crank (60-2 via MAX9924) & Cam (4-window Bosch Quick Start)
     engineConfiguration->trigger.type = trigger_type_e::TT_TOOTHED_WHEEL_60_2;
@@ -250,12 +248,12 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->boostPwmFrequency = 25;
     engineConfiguration->boostType = OPEN_LOOP;
     engineConfiguration->minimumBoostClosedLoopMap = 120;
-    engineConfiguration->boostPid.offset = 0;
-    engineConfiguration->boostPid.pFactor = 0.5f;
-    engineConfiguration->boostPid.iFactor = 0.3f;
-    engineConfiguration->boostPid.dFactor = 0.0f;
-    engineConfiguration->boostPid.minValue = -15;
-    engineConfiguration->boostPid.maxValue = 15;
+    //engineConfiguration->boostPid.offset = 0;
+    //engineConfiguration->boostPid.pFactor = 0.5f;
+    //engineConfiguration->boostPid.iFactor = 0.3f;
+    //engineConfiguration->boostPid.dFactor = 0.0f;
+    //engineConfiguration->boostPid.minValue = -15;
+    //engineConfiguration->boostPid.maxValue = 15;
     
     // SPI
     engineConfiguration->is_enabled_spi_1 = false;
@@ -332,5 +330,4 @@ void setup_custom_board_overrides() {
     custom_board_InitHardware = customBoardInitHardware;
     custom_board_ConfigOverrides = customBoardConfigOverrides;
     custom_board_DefaultConfiguration = customBoardDefaultConfiguration;
-    
 }
