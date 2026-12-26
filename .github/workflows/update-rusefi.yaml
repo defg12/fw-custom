@@ -1,0 +1,45 @@
+name: Update rusEFI Submodule
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: 'Optional: Commit hash, tag, or branch (leave empty for latest)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  update-submodule:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+
+      - name: Update ext/rusefi submodule
+        run: |
+          if [ -z "${{ inputs.target_ref }}" ]; then
+            git submodule update --remote ext/rusefi
+          else
+            git -C ext/rusefi fetch --all --tags
+            git -C ext/rusefi checkout "${{ inputs.target_ref }}"
+          fi
+
+      - name: Commit and push updated submodule
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@https://github.com"
+          git add ext/rusefi
+          if git diff --cached --quiet; then
+            echo "ext/rusefi is already up to date."
+          else
+            NEW_SHA=$(git -C ext/rusefi rev-parse --short HEAD)
+            git commit -m "Update rusefi submodule to ${NEW_SHA}"
+            git push
+          fi
