@@ -238,31 +238,7 @@ pins:
     ts_name: Batt Ref (B0)
     type: av
     function: Battery reference
-    
-  - id: EFI_ADC_10
-    class: analog_inputs
-    ts_name: ADC 1 T (C0)
-    type: at
-    function: Spare Temp Input
-    
-  - id: EFI_ADC_12
-    class: analog_inputs
-    ts_name: ADC 2 T (C2)
-    type: at
-    function: Spare Temp Input
-  
-  - id: [B8, B8]
-    class: [switch_inputs, event_inputs]
-    ts_name: Input 2 (B8) 10nF
-    type: din
-    function: Switch
-     
-  - id: [B9, B9]
-    class: [switch_inputs, event_inputs]
-    ts_name: Input 3 (B9) 1nF 
-    type: din
-    function: VSS
-  
+
   - id: D7
     class: outputs
     ts_name: ETB DIR (D7)
@@ -280,26 +256,49 @@ pins:
     ts_name: ETB DIS (B6)
     type: etb
     function: ETB Enable/Disable
+  
+#  - id: EFI_ADC_10
+#    class: analog_inputs
+#    ts_name: ADC 1 T (C0)
+#    type: at
+#    function: Spare Temp Input
     
-  - id: B11
-    class: outputs
-    ts_name: Aux Out 2 (B11)
-    type: ls
-    function: Spare Out
+#  - id: EFI_ADC_12
+#    class: analog_inputs
+#    ts_name: ADC 2 T (C2)
+#    type: at
+#    function: Spare Temp Input
+  
+#  - id: [B8, B8]
+#    class: [switch_inputs, event_inputs]
+#    ts_name: Input 2 (B8) 10nF
+#    type: din
+#    function: Switch
+     
+# - id: [B9, B9]
+#    class: [switch_inputs, event_inputs]
+#    ts_name: Input 3 (B9) 1nF 
+#    type: din
+#    function: VSS
+  
+#  - id: B11
+#    class: outputs
+#    ts_name: Aux Out 2 (B11)
+#    type: ls
+#    function: Spare Out
     
-  - id: B10
-    class: outputs
-    ts_name: Aux Out 1 (B12)
-    type: ls
-    function: Spare Out
-      
-    #Connector C
-    
+# - id: B10
+#   class: outputs
+#   ts_name: Aux Out 1 (B12)
+#    type: ls
+#    function: Spare Out
+
 info:
   title: SkyStar STM32F407 Pro
   name: SkyStar Headers
   cid: skystar_f407
   directory: skystar
+  order: 1
   image:
     file: board1.png
   pins:
