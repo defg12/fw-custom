@@ -300,7 +300,7 @@ info:
   directory: skystar
   order: 1
   image:
-    file: board1.png
+    file: Front.png
   pins:
     - pin: B1
       x: 391
