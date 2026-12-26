@@ -13,7 +13,7 @@ pins:
     type: din
     function: Switch
 
-  - pin: C2
+  - pin: C3
     id: [B9, B9]
     class: [switch_inputs, event_inputs]
     ts_name: Input 3 (B9) 1nF 
