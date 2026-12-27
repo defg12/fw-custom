@@ -1,8 +1,6 @@
 name: Firmware Matrix Build
 
 on:
-  #push:
-  #pull_request:
   workflow_dispatch:
 
 jobs:
@@ -50,34 +48,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           submodules: true #recursive
-
-      #- name: Set up JDK 17
-      #  uses: actions/setup-java@v4
-      #  with:
-      #    java-version: '17'
-      #    distribution: 'temurin'
  
       - name: Patch SDIO PD2 floating, 1-bit mode, 12MHz clock, and disable console updater
         run: |
-          # Force 1-bit SDIO mode natively in mmc_card.cpp
-          #sed -i 's/#define RE_SDC_MODE SDC_MODE_4BIT/#define RE_SDC_MODE SDC_MODE_1BIT/g' ext/rusefi/firmware/hw_layer/mmc_card.cpp
-
-          # Clear BYPASS (48MHz) and set CLKDIV = 2 (12000 kHz) right after blkConnect(&EFI_SDC_DEVICE)
-          # sed -i 's/return reinterpret_cast<BaseBlockDevice\*>(\&EFI_SDC_DEVICE);/SDIO->CLKCR = (SDIO->CLKCR \& ~(SDIO_CLKCR_CLKDIV_Msk | SDIO_CLKCR_BYPASS | SDIO_CLKCR_PWRSAV)) | (6U << SDIO_CLKCR_CLKDIV_Pos) | SDIO_CLKCR_CLKEN; return reinterpret_cast<BaseBlockDevice*>(\&EFI_SDC_DEVICE);/g' ext/rusefi/firmware/hw_layer/mmc_card.cpp
-          
-          ##FILE="ext/rusefi/firmware/hw_layer/mmc_card.cpp"
-          ##sed -i 's/return reinterpret_cast<BaseBlockDevice\*>(\&EFI_SDC_DEVICE);/SDIO->CLKCR = (SDIO->CLKCR \& ~(SDIO_CLKCR_CLKDIV_Msk | SDIO_CLKCR_BYPASS | SDIO_CLKCR_PWRSAV)) | (6U << SDIO_CLKCR_CLKDIV_Pos) | SDIO_CLKCR_CLKEN; return reinterpret_cast<BaseBlockDevice*>(\&EFI_SDC_DEVICE);/g' "$FILE"
-
-          # Fail the workflow step if the patch wasn't applied
-          ##grep -q "6U << SDIO_CLKCR_CLKDIV_Pos" "$FILE" || { echo "::error::SDIO patch failed to match in $FILE"; exit 1; }
-          
-          # Remove simulator build dependency and packaging lines from bundle.mk
-          #sed -i 's|../simulator/build/rusefi_simulator.linux||g' ext/rusefi/firmware/bundle.mk
-          #sed -i '/rusefi_simulator/d' ext/rusefi/firmware/bundle.mk
-
-          # Disable autoupdate_bundle in generated release.txt across all bundle scripts
-          #find ext/rusefi/firmware/bin ext/rusefi/misc/actions -type f -exec sed -i 's/autoupdate_bundle=true/autoupdate_bundle=false/g' {} + 2>/dev/null || true
-          
           python3 - << 'EOF'
           import pathlib, sys
 
