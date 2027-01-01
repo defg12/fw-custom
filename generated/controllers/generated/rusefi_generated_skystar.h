@@ -2,6 +2,7 @@
 // CHeaderConsumer was generated automatically by rusEFI tool config_definition-all.jar based on gen_config.sh integration/rusefi_config.txt
 //
 
+#define AC_IDLE_PRESSURE_CURVE_SIZE 8
 #define accel_enrichment_mode_e_AE_MODE_LUA 3
 #define accel_enrichment_mode_e_AE_MODE_MS_ADDER 0
 #define accel_enrichment_mode_e_AE_MODE_PERCENT_ADDER 1
@@ -678,7 +679,7 @@
 #define FIELD_DISPLACEMENT displacement
 #define FIELD_INJECTOR_FLOW injector.flow
 #define firing_order_e_enum "One Cylinder", "1-3-4-2", "1-2-4-3", "1-3-2-4", "1-5-3-6-2-4", "1-8-4-3-6-5-7-2", "1-2-4-5-3", "1-4-2-5-3-6", "1-2", "1-2-3-4-5-6", "1-2-3", "1-8-7-2-6-5-4-3", "1-5-4-2-6-3-7-8 Mustang", "1-6-3-2-5-4", "1-10-9-4-3-6-5-8-7_2", "1-7-5-11-3-9-6-12-2-8-4-10", "1-7-4-10-2-8-6-12-3-9-5-11", "1-4-3-2", "1-12-5-8-3-10-6-7-2-11-4-9", "1-2-7-8-4-5-6-3", "1-3-7-2-6-5-4-8 HO", "1-2-3-4-5-6-7-8-9", "INVALID", "1-2-3-4-5-6-7-8-9-10-11-12", "1-3-2", "1-2-3-4-5-6-7-8", "1-5-4-8-6-3-7-2", "1-4-3-6-2-5", "1-8-7-3-6-5-4-2", "1-6-2-4-3-5", "1-6-5-4-3-2", "1-4-5-2-3-6", "1-5-4-8-3-7-2-6 Voodoo", "1-6-5-10-2-7-3-8-4-9", "1-8-6-2-7-3-4-5 F136", "1-2-3-4", "1-6-2-5-3-4", "1-8-7-6-5-4-3-10-9-2 XR10", "1-8-3-6-4-5-2-7"
-#define FLASH_DATA_VERSION 261231
+#define FLASH_DATA_VERSION 270101
 #define FLEX_TRANSIENT_CLT_SIZE 8
 #define FLEX_TRANSIENT_ETH_SIZE 8
 #define FLOW_LINEARIZATION_MASS_SIZE 2
@@ -1547,8 +1548,8 @@
 #define OUTPUT_CHANNEL_SD_LOGGING_INTERNAL "sd_logging_internal"
 #define OUTPUT_CHANNEL_SD_MSD "sd_msd"
 #define OUTPUT_CHANNEL_SD_PRESENT "sd_present"
-#define output_pin_e_enum 0="NONE",28="Aux Out 1 (B12)",29="Aux Out 2 (B11)",68="Boost (E2)",62="Coil 1 (D12)",63="Coil 2 (D13)",64="Coil 3 (D14)",65="Coil 4 (D15)",57="ETB DIR (D7)",24="ETB DIS (B6)",40="ETB PWM (C6)",69="FP (E3) Diode",61="Fan (B15) Diode",75="Injector 1 (E9)",77="Injector 2 (E11)",79="Injector 3 (E13)",80="Injector 4 (E14)",72="O2 Heater (E6)",71="Tacho 12v (E5)",70="VVT (E4)"
-#define output_pin_e_fullenum "NONE","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","ETB DIS (B6)","INVALID","INVALID","INVALID","Aux Out 1 (B12)","Aux Out 2 (B11)","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","ETB PWM (C6)","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","ETB DIR (D7)","INVALID","INVALID","INVALID","Fan (B15) Diode","Coil 1 (D12)","Coil 2 (D13)","Coil 3 (D14)","Coil 4 (D15)","INVALID","INVALID","Boost (E2)","FP (E3) Diode","VVT (E4)","Tacho 12v (E5)","O2 Heater (E6)","INVALID","INVALID","Injector 1 (E9)","INVALID","Injector 2 (E11)","INVALID","Injector 3 (E13)","Injector 4 (E14)","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID"
+#define output_pin_e_enum 0="NONE",81="Aux Out 1 (E15)",29="Aux Out 2 (B11)",70="Boost (E4)",80="Coil 1 (E14)",79="Coil 2 (E13)",77="Coil 3 (E11)",75="Coil 4 (E9)",57="ETB DIR (D7)",24="ETB DIS (B6)",40="ETB PWM (C6)",69="FP (E3) Diode",72="Fan (E6) Diode",65="Injector 2 (D15)",62="Injector 3 (D12)",63="Injector 4 (D13)",64="Injector 4 (D14)",61="O2 Heater (D11)",71="Tacho 12v (E5)",68="VVT (E2)"
+#define output_pin_e_fullenum "NONE","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","ETB DIS (B6)","INVALID","INVALID","INVALID","INVALID","Aux Out 2 (B11)","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","ETB PWM (C6)","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","ETB DIR (D7)","INVALID","INVALID","INVALID","O2 Heater (D11)","Injector 3 (D12)","Injector 4 (D13)","Injector 4 (D14)","Injector 2 (D15)","INVALID","INVALID","VVT (E2)","FP (E3) Diode","Boost (E4)","Tacho 12v (E5)","Fan (E6) Diode","INVALID","INVALID","Coil 4 (E9)","INVALID","Coil 3 (E11)","INVALID","Coil 2 (E13)","Coil 1 (E14)","Aux Out 1 (E15)","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID","INVALID"
 #define PACK_ADD_TEMPERATURE 40
 #define PACK_MULT_AFR 1000
 #define PACK_MULT_AFR_CFG 10
@@ -1580,7 +1581,7 @@
 #define pedalSensor_NAME "Accelerator pedal"
 #define pedalToTpsTbl_NAME "ETB pedal target"
 #define PERCENT_TRIM_BYTE_PACKING_DIV 0.02
-#define persistent_config_s_size 18276
+#define persistent_config_s_size 18300
 #define pid_s_size 20
 #define pin_input_mode_e_auto_enum 0="PI_DEFAULT",4="PI_INVERTED_DEFAULT",6="PI_INVERTED_PULLDOWN",5="PI_INVERTED_PULLUP",2="PI_PULLDOWN",1="PI_PULLUP"
 #define pin_input_mode_e_PI_DEFAULT 0
@@ -1702,7 +1703,7 @@
 #define show_default_engine_type false
 #define show_tcu_gauges false
 #define show_vvt_output_pin true
-#define SIGNATURE_HASH 1739513106
+#define SIGNATURE_HASH 3698314446
 #define SIMULATOR_TUNE_BIN_FILE_NAME "generated/simulator_tune_image.bin"
 #define SIMULATOR_TUNE_BIN_FILE_NAME_PREFIX "generated/simulator_tune_image"
 #define SIMULATOR_TUNE_BIN_FILE_NAME_SUFFIX ".bin"
@@ -1801,7 +1802,7 @@
 #define TorqueReductionIgnitionMode_FixedAdvance 0
 #define TorqueReductionIgnitionMode_Retard 1
 #define TorqueReductionIgnitionMode_TargetSparkEfficiency 2
-#define TOTAL_CONFIG_SIZE 18276
+#define TOTAL_CONFIG_SIZE 18300
 #define TPS_2_BYTE_PACKING_MULT 100
 #define TPS_ACCEL_UNITS "ms/frac"
 #define TPS_PPS_TOO_HIGH_THRESHOLD 110
@@ -2086,7 +2087,7 @@
 #define TS_PAGE_CRC_CHECK "k%2i%2o%2c", "k%2i%2o%2c", "k%2i%2o%2c", "k%2i%2o%2c", "k%2i%2o%2c"
 #define TS_PAGE_IDENTIFIERS "\x00\x00", "\x00\x01", "\x00\x02", "\x00\x03", "\x00\x04"
 #define TS_PAGE_READ_COMMANDS "R%2i%2o%2c", "R%2i%2o%2c", "R%2i%2o%2c", "R%2i%2o%2c", "R%2i%2o%2c"
-#define TS_PAGE_SIZES 18276, 256, 2048, 1268, 8000
+#define TS_PAGE_SIZES 18300, 256, 2048, 1268, 8000
 #define TS_PAGE_VALUE_WRITE "C%2i%2o%2c%v", "C%2i%2o%2c%v", "C%2i%2o%2c%v", "C%2i%2o%2c%v", "C%2i%2o%2c%v"
 #define TS_PERF_TRACE_BEGIN '_'
 #define TS_PERF_TRACE_BEGIN_char _
@@ -2388,7 +2389,7 @@
 #define ts_show_wbo_canbus_set_index true
 #define ts_show_wbo_canbus_set_type false
 #define ts_show_wot_enrichment true
-#define TS_SIGNATURE "rusEFI main.2027.01.01.skystar.1739513106"
+#define TS_SIGNATURE "rusEFI main.2027.01.01.skystar.3698314446"
 #define TS_SIMULATE_CAN '>'
 #define TS_SIMULATE_CAN_char >
 #define TS_TEST_COMMAND 't'
