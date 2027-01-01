@@ -7,83 +7,83 @@ pins:
     ts_name: Tacho 12v (E5)
     type: ls
     function: Tachometer 
-  
-  - pin: A2  
+
+  - pin: A2
     id: E6
     class: outputs
-    ts_name: O2 Heater (E6)
+    ts_name: Fan (E6) Diode 
     type: ls
-    function: Lambda heater
+    function: Fan
   
   - pin: A3  
     id: E4
     class: outputs
-    ts_name: VVT (E4)
+    ts_name: Boost (E4)
     type: ls
-    function: Variable valve timing
+    function: Boost control
   
   - pin: A4
     id: E2
     class: outputs
-    ts_name: Boost (E2)
+    ts_name: VVT (E2)
     type: ls
-    function: Boost control
+    function: Variable valve timing
 
   - pin: A5
-    id: E13
+    id: D13
     class: outputs
-    ts_name: Injector 3 (E13)
-    type: ls
-    function: Injector 3
+    ts_name: Injector 4 (D13)
+    type: Inj
+    function: Injector 4
 
   - pin: A6
-    id: E11
+    id: D12
     class: outputs
-    ts_name: Injector 2 (E11)
-    type: ls
-    function: Injector 2
+    ts_name: Injector 3 (D12)
+    type: Inj
+    function: Injector 3
    
   - pin: A7 
-    id: E9
+    id: D15
     class: outputs
-    ts_name: Injector 1 (E9)
-    type: ls
-    function: Injector 1   
+    ts_name: Injector 2 (D15)
+    type: Inj
+    function: Injector 2   
 
-  - pin: A8   
-    id: [E1, E1]
-    class: [switch_inputs, event_inputs]
-    ts_name: Input 1 (E1) 100nF
-    type: din
-    function: Switch
-
+  - pin: A8
+    id: D14
+    class: outputs
+    ts_name: Injector 4 (D14)
+    type: Inj
+    function: Injector 4
+  
   - pin: A9
     id: [E0, E0]
     class: [switch_inputs, event_inputs]
     ts_name: Launch (E0) 100nF
     type: din
     function: Switch
+  
+  - pin: A10   
+    id: [E1, E1]
+    class: [switch_inputs, event_inputs]
+    ts_name: Input 1 (E1) 100nF
+    type: din
+    function: Switch
 
-  - pin: A10
+  - pin: A11
     type: vr
     function: Trigger 1 VR-    
   
-  - pin: A11
+  - pin: A12
     id: B5
     class: event_inputs
     ts_name: VR (B5) 
     type: vr
     function: Trigger 1 VR+
   
-  - pin: A12
-    id: E14
-    class: outputs
-    ts_name: Injector 4 (E14)
-    type: ls
-    function: Injector 4
-  
   - pin: A13
-    function: Power Ground
+    function: Ground Injectors
     type: gnd
     color: black  
   
@@ -99,18 +99,18 @@ pins:
     type: ls
     function: Fuel pump
   
-  - pin: A16
+  - pin: A16 
     id: D11
     class: outputs
-    ts_name: Fan (B15) Diode 
+    ts_name: O2 Heater (D11)
     type: ls
-    function: Fan
+    function: Lambda heater
  
   # Connector B
   - pin: B1
-    id: EFI_ADC_9
+    id: EFI_ADC_11
     class: analog_inputs
-    ts_name: ADC 1 P (B1)
+    ts_name: ADC 2 P (C1)  
     type: av
     function: Spare Pressure Input
     
@@ -148,62 +148,58 @@ pins:
     color: red
 
   - pin: B7
-    function: Spare
-    type: selectable    
-
+    type: can
+    function: Can High
+  
   - pin: B8
+    type: can
+    function: Can Low
+
+  - pin: B9 
+    id: EFI_ADC_12
+    class: analog_inputs
+    ts_name: ADC 2 T (C2)
+    type: at
+    function: Spare Temp Input 
+
+  - pin: B10
     function: +12V
     type: 12v
     color: red
 
-  - pin: B9
-    id: D15
-    class: outputs
-    ts_name: Coil 4 (D15)
-    type: ign
-    function: Ignition 4    
-    
-  - pin: B10
-    id: D12
-    class: outputs
-    ts_name: Coil 1 (D12)
-    type: ign
-    function: Ignition 1    
-     
   - pin: B11
-    id: D13
-    class: outputs
-    ts_name: Coil 2 (D13)
-    type: ign
-    function: Ignition 2    
-    
-  - pin: B12
-    id: D14
-    class: outputs
-    ts_name: Coil 3 (D14)
-    type: ign
-    function: Ignition 3    
-    
-  - pin: B13
-    function: Power Ground
+    function: Digital Ground
     type: gnd
     color: black
 
+  - pin: B12
+    id: EFI_ADC_10
+    class: analog_inputs
+    ts_name: ADC 1 T (C0)
+    type: at
+    function: Spare Temp Input
+
+  - pin: B13
+    id: [B8, B8]
+    class: [switch_inputs, event_inputs]
+    ts_name: Input 2 (B8) 10nF
+    type: din
+    function: Switch
+
   - pin: B14
-    function: Power Ground
-    type: gnd
-    color: black
-    
+    function: Spare
+    type: selectable    
+
   - pin: B15
-    function: Signal Ground Out
+    function: Analog Ground Out
     type: gnd
     color: black
   
   - pin: B16
-    function: Signal Ground Out
+    function: Analog Ground Out
     type: gnd
     color: black
-  
+
   - pin: B17
     id: EFI_ADC_1
     class: analog_inputs
@@ -217,88 +213,91 @@ pins:
     ts_name: Lambda (C4)
     type: av
     function: AFR 
-    
+
   - pin: B19
-    id: EFI_ADC_11
+    id: EFI_ADC_9
     class: analog_inputs
-    ts_name: ADC 2 P (C1)  
+    ts_name: ADC 1 P (B1)
     type: av
     function: Spare Pressure Input
-    
+
   - pin: B20
     id: [B4, B4]
     class: [switch_inputs, event_inputs]
     ts_name: Trigger 2 (B4) 1nF
     type: hall
     function: Trigger 2 Hall
-
+ 
   # Connector C 
   - pin: C1
-    id: EFI_ADC_10
-    class: analog_inputs
-    ts_name: ADC 1 T (C0)
-    type: at
-    function: Spare Temp Input
-  
-  - pin: C2
-    id: [B8, B8]
-    class: [switch_inputs, event_inputs]
-    ts_name: Input 2 (B8) 10nF
-    type: din
-    function: Switch
+    type: 12v
+    function: Power supply 12v
 
+  - pin: C2
+    type: gnd
+    function: Ground
+  
   - pin: C3
+    id: B11
+    class: outputs
+    ts_name: Aux Out 2 (B11)
+    type: ls
+    function: Spare Out
+
+  - pin: C4
     id: [B9, B9]
     class: [switch_inputs, event_inputs]
     ts_name: Input 3 (B9) 1nF 
     type: din
     function: VSS
 
-  - pin: C4  
-    id: B11
+  - pin: C5
+    type: gnd
+    function: Ground Ignition
+
+  - pin: C6
+    id: E9
     class: outputs
-    ts_name: Aux Out 2 (B11)
+    ts_name: Coil 4 (E9)
+    type: ign
+    function: Ignition 4    
+
+  - pin: C7
+    id: E11
+    class: outputs
+    ts_name: Coil 3 (E11)
+    type: ign
+    function: Ignition 3    
+
+  - pin: C8
+    id: E14
+    class: outputs
+    ts_name: Coil 1 (E14)
+    type: ign
+    function: Ignition 1    
+     
+  - pin: C9
+    id: E13
+    class: outputs
+    ts_name: Coil 2 (E13)
+    type: ign
+    function: Ignition 2    
+
+  - pin: C10  
+    id: E15
+    class: outputs
+    ts_name: Aux Out 1 (E15)
     type: ls
     function: Spare Out
   
-  - pin: C5
+  - pin: C11
     type: etb
     function: ETB Motor -
   
-  - pin: C6
+  - pin: C12
     type: etb
     function: ETB Motor +
     
-  - pin: C7
-    type: 12v
-    function: Power supply for ETB
-
-  - pin: C8
-    type: gnd
-    function: Ground supply for ETB
-  
-  - pin: C9  
-    id: B10
-    class: outputs
-    ts_name: Aux Out 1 (B12)
-    type: ls
-    function: Spare Out
-
-  - pin: C10
-    type: can
-    function: Can Low
-
-  - pin: C11
-    type: can
-    function: Can High
-  
-  - pin: C12  
-    id: EFI_ADC_12
-    class: analog_inputs
-    ts_name: ADC 2 T (C2)
-    type: at
-    function: Spare Temp Input 
-  
   # Internal  
   - id: EFI_ADC_8
     class: analog_inputs
