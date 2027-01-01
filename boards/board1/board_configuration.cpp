@@ -164,20 +164,20 @@ static void setDefaultIgnitionPins() {
     for (size_t i = 0; i < efi::size(engineConfiguration->ignitionPins); i++) {
         engineConfiguration->ignitionPins[i] = Gpio::Unassigned;
     }
-    engineConfiguration->ignitionPins[0] = Gpio::D12;
-    engineConfiguration->ignitionPins[1] = Gpio::D13;
-    engineConfiguration->ignitionPins[2] = Gpio::D14;
-    engineConfiguration->ignitionPins[3] = Gpio::D15;
+    engineConfiguration->ignitionPins[0] = Gpio::E14;
+    engineConfiguration->ignitionPins[1] = Gpio::E13;
+    engineConfiguration->ignitionPins[2] = Gpio::E11;
+    engineConfiguration->ignitionPins[3] = Gpio::E9;
 }
 
 static void setDefaultInjectorPins() {
     for (size_t i = 0; i < efi::size(engineConfiguration->injectionPins); i++) {
         engineConfiguration->injectionPins[i] = Gpio::Unassigned;
     }
-    engineConfiguration->injectionPins[0] = Gpio::E9;
-    engineConfiguration->injectionPins[1] = Gpio::E11;
-    engineConfiguration->injectionPins[2] = Gpio::E13;
-    engineConfiguration->injectionPins[3] = Gpio::E14;
+    engineConfiguration->injectionPins[0] = Gpio::D14;
+    engineConfiguration->injectionPins[1] = Gpio::D15;
+    engineConfiguration->injectionPins[2] = Gpio::D12;
+    engineConfiguration->injectionPins[3] = Gpio::D13;
 }
 
 static void customBoardDefaultConfiguration() {
@@ -219,7 +219,7 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->startUpFuelPumpDuration = 3.0f;
 
     // Radiator Cooling Fan Relay
-    engineConfiguration->fanPin = Gpio::B15; 
+    engineConfiguration->fanPin = Gpio::E6; 
     engineConfiguration->fanPinMode = OM_DEFAULT;
     engineConfiguration->fanOnTemperature = 90;
     engineConfiguration->fanOffTemperature = 85;
@@ -238,12 +238,12 @@ static void customBoardDefaultConfiguration() {
     engineConfiguration->launchSmoothRetard = true;
 
     // O2 Heater
-    engineConfiguration->luaOutputPins[0] = Gpio::E6;
+    engineConfiguration->luaOutputPins[0] = Gpio::D11;
     setLuaScript(defaultLuaScript);
     
     // Enable Boost control (1.8T N75)
     engineConfiguration->isBoostControlEnabled = true;
-    engineConfiguration->boostControlPin = Gpio::E2;
+    engineConfiguration->boostControlPin = Gpio::E4;
     engineConfiguration->boostControlPinMode = OM_DEFAULT;
     engineConfiguration->boostPwmFrequency = 25;
     engineConfiguration->boostType = OPEN_LOOP;
